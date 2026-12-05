@@ -160,6 +160,8 @@ th{color:var(--encre2);font-weight:500;width:42%}
 .presence .fig{--p:5px;--g:3px}
 .presence.absent{opacity:.5}
 .fermer{float:right}
+.panneau.bandeau{padding:10px 18px}
+.panneau.bandeau h3{margin:0;font-size:1.15rem;color:var(--ocre)}
 .menu-burger{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,226,190,.35);background:rgba(11,18,28,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .menu-burger span{display:block;width:22px;height:2px;border-radius:2px;background:var(--encre)}
 .menu-burger:hover{border-color:var(--ocre)}
@@ -228,11 +230,15 @@ dialog h3{margin-top:16px}
     <h2 id="t-maniere">La manière de tirer</h2>
     <p>Les seize lignes donnent les quatre Mères. Une ligne au nombre impair donne un point, une ligne au nombre pair en donne deux.</p>
   </div>
+  <div class="panneau bandeau"><h3>À l'écran</h3></div>
   <div class="choix">
     <button class="carte" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Vous tracez chaque ligne de bâtons sur le sable de l'écran, sans compter. L'appli compte pour vous.</span></button>
-    <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne. Vous tracez dans le sable, vous comptez, et vous indiquez pair ou impair.</span></button>
     <button class="carte ouest-seul" data-maniere="cailloux"><b>Avec des cailloux, sur le sable de l'écran</b><span>Le bére des chasseurs : pour chaque rangée, posez des cailloux un par un, depuis le tas, sans compter. L'appli compte pour vous.</span></button>
     <button class="carte ouest-seul" data-maniere="chapelet"><b>Avec le chapelet de 33 grains (siratu nabiu), sur l'écran</b><span>Pour chaque rangée, faites glisser des grains un par un, sans compter. L'appli compte pour vous.</span></button>
+  </div>
+  <div class="panneau bandeau"><h3>Dans la nature</h3></div>
+  <div class="choix">
+    <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne. Vous tracez dans le sable, vous comptez, et vous indiquez pair ou impair.</span></button>
     <button class="carte ouest-seul" data-maniere="cailloux-vrai"><b>Avec de vrais cailloux</b><span>Pour chaque rangée, posez vos cailloux sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
     <button class="carte ouest-seul" data-maniere="chapelet-vrai"><b>Avec votre chapelet de 33 grains</b><span>Pour chaque rangée, faites glisser des grains sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
   </div>
