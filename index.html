@@ -167,6 +167,7 @@ dialog h3{margin-top:16px}
   </div>
   <div class="accueil-bas">
     <button class="btn fort" data-aller="systeme">Faire un tirage</button>
+    <button class="btn discret" data-aller="journal">Mon journal</button>
   </div>
   <footer class="pied">
     Proposée gracieusement par Christine-Marie de <a href="https://cap555.fr/">Cap555</a><br>
@@ -284,8 +285,35 @@ dialog h3{margin-top:16px}
   </div>
   <div class="maisons" id="maisons"></div>
   <div class="panneau" id="lecture-texte" hidden></div>
-  <div class="rangee"><button class="btn" data-aller="accueil">Nouveau tirage</button></div>
+  <div class="resultat" id="garde-msg" aria-live="polite"></div>
+  <div class="rangee"><button class="btn fort" id="garder">Garder dans mon journal</button><button class="btn" data-aller="accueil">Nouveau tirage</button></div>
 </section>
+
+<!-- =================== Mon journal =================== -->
+<section id="journal" class="ecran" aria-labelledby="t-journal">
+  <div class="haut"><button class="retour" data-retour>← Retour</button></div>
+  <div class="panneau">
+    <h2 id="t-journal">Mon journal</h2>
+    <p>Vos tirages restent dans cet appareil : rien n'est envoyé sur Internet. Si vous effacez les données du site dans le navigateur, le journal est effacé aussi. Pour le garder ou le passer sur un autre appareil, enregistrez-le dans un fichier.</p>
+    <p id="journal-alerte" class="resultat" hidden>Cet appareil ne permet pas d'enregistrer : le journal sera perdu à la fermeture. Pensez à l'enregistrer dans un fichier.</p>
+    <div class="rangee" style="justify-content:flex-start">
+      <button class="btn" id="exporter">Enregistrer dans un fichier</button>
+      <label class="btn">Reprendre un fichier<input type="file" id="importer" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="resultat" id="journal-msg" aria-live="polite"></p>
+  </div>
+  <div class="choix" id="journal-liste"></div>
+</section>
+
+<dialog id="confirmer" aria-labelledby="conf-titre">
+  <h2 id="conf-titre">Supprimer ce tirage ?</h2>
+  <p id="conf-texte"></p>
+  <p>Il ne pourra pas être récupéré, sauf s'il est dans un fichier enregistré.</p>
+  <form method="dialog" class="rangee">
+    <button class="btn" value="non" autofocus>Garder</button>
+    <button class="btn fort" value="oui">Supprimer</button>
+  </form>
+</dialog>
 
 <dialog id="fiche" aria-labelledby="fiche-titre">
   <form method="dialog"><button class="btn fermer" value="ok">Fermer</button></form>
@@ -330,7 +358,7 @@ document.fonts?.ready.then(calculerHorizon);
 // ===================== État du tirage =====================
 let T;
 function nouveau(){
-  T = {systeme: 'agrippa15', question: '', maniere: 'doigt', comptes: Array(16).fill(null), bits: Array(16).fill(null), ligne: 0, theme: null, etape: 0, maison: null};
+  T = {id: Date.now(), date: new Date().toISOString(), systeme: 'agrippa15', question: '', maniere: 'doigt', comptes: Array(16).fill(null), bits: Array(16).fill(null), ligne: 0, theme: null, etape: 0, maison: null};
 }
 nouveau();
 
@@ -535,6 +563,7 @@ function jugement(f, m){
   return {txt: caput.jug[m - 1], note: 'Agrippa ne donne pas de texte propre à Cauda draconis : « dans toutes et chacune des maisons, elle donne le jugement contraire à Caput ». Voici donc le jugement de Caput, à lire à l’inverse :'};
 }
 function rendreLecture(){
+  $('#garde-msg').textContent = '';
   $('#rappel-q').innerHTML = T.question ? `Votre question : <b>${esc(T.question)}</b>` : '';
   $('#maisons').innerHTML = Array.from({length: 12}, (_, i) => {
     const n = i + 1, f = FIG[idx(T.theme[n])];
@@ -684,7 +713,77 @@ function ouvrirJuge(quoi){
   }
 }
 
-const RENDUS = {trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreBouclier, lecture: rendreLecture, question: () => { $('#q').value = T.question; }};
+// ===================== Mon journal (dans l'appareil, clé « geo_journal » comme l'ancienne appli) =====================
+const store = {
+  ok: (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true; } catch (e) { return false; } })(),
+  mem: {},
+  get(k, d){ try { const v = this.ok ? localStorage.getItem(k) : this.mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v){ const x = JSON.stringify(v); try { if (this.ok) localStorage.setItem(k, x); else this.mem[k] = x; } catch (e) { this.mem[k] = x; } }
+};
+const CLE = 'geo_journal';
+const MANIERES = {doigt: 'au doigt, sur le sable de l\u2019écran', sable: 'dans le vrai sable'};
+const valide = e => e && Array.isArray(e.bits) && e.bits.length === 16 && e.bits.every(b => b === 1 || b === 2);
+function garder(){
+  const j = store.get(CLE, []);
+  const e = {id: T.id, date: T.date, question: T.question, systeme: T.systeme, maniere: T.maniere, bits: T.bits.slice(), comptes: T.comptes.slice(), maison: T.maison, notes: ''};
+  const k = j.findIndex(x => x.id === e.id);
+  if (k >= 0){ e.notes = j[k].notes || ''; j[k] = e; } else j.unshift(e);
+  store.set(CLE, j);
+  $('#garde-msg').textContent = 'Ce tirage est gardé dans votre journal.';
+}
+$('#garder').onclick = garder;
+function rendreJournal(){
+  $('#journal-alerte').hidden = store.ok;
+  const j = store.get(CLE, []).filter(valide);
+  $('#journal-liste').innerHTML = j.length ? j.map(e => {
+    const t = calculer([0,1,2,3].map(k => e.bits.slice(k * 4, k * 4 + 4))), ju = FIG[idx(t[15])];
+    const quand = new Date(e.date).toLocaleString('fr-FR', {dateStyle: 'long', timeStyle: 'short'});
+    const sys = e.systeme === 'agrippa16' ? 'bouclier à seize figures' : 'bouclier d\u2019Agrippa';
+    return `<div class="carte"><b>${esc(e.question || 'Tirage sans question écrite')}</b>
+      <span>${esc(quand)} · ${sys}${MANIERES[e.maniere] ? ' · ' + MANIERES[e.maniere] : ''}</span>
+      <div class="ligne-fig">${figHTML(t[15])}<span>Juge : ${esc(ju.latin)}, ${esc(ju.fr)}${e.maison ? ` · maison ${ROM[e.maison]} regardée` : ''}</span></div>
+      <div class="rangee" style="justify-content:flex-start"><button class="btn fort" data-relire="${e.id}">Relire</button><button class="btn" data-suppr="${e.id}">Supprimer</button></div></div>`;
+  }).join('') : '<div class="panneau"><p>Votre journal est vide. À la fin d\u2019un tirage, touchez « Garder dans mon journal ».</p></div>';
+}
+document.addEventListener('click', ev => {
+  const r = ev.target.closest('[data-relire]');
+  if (r){
+    const e = store.get(CLE, []).find(x => String(x.id) === r.dataset.relire); if (!valide(e)) return;
+    nouveau();
+    Object.assign(T, {id: e.id, date: e.date, question: e.question || '', systeme: e.systeme === 'agrippa16' ? 'agrippa16' : 'agrippa15', maniere: e.maniere || 'doigt', bits: e.bits.slice(), comptes: Array.isArray(e.comptes) && e.comptes.length === 16 ? e.comptes.slice() : Array(16).fill(null), maison: e.maison || null, ligne: 16});
+    T.theme = calculer(meres()); T.etape = nbEtapes() - 1;
+    aller('lecture');
+  }
+  const d = ev.target.closest('[data-suppr]');
+  if (d){
+    const e = store.get(CLE, []).find(x => String(x.id) === d.dataset.suppr); if (!e) return;
+    $('#conf-texte').textContent = `« ${e.question || 'Tirage sans question écrite'} », du ${new Date(e.date).toLocaleString('fr-FR', {dateStyle: 'long', timeStyle: 'short'})}.`;
+    const dlg = $('#confirmer');
+    dlg.onclose = () => { if (dlg.returnValue === 'oui'){ store.set(CLE, store.get(CLE, []).filter(x => String(x.id) !== d.dataset.suppr)); rendreJournal(); } dlg.onclose = null; };
+    dlg.returnValue = ''; dlg.showModal();
+  }
+});
+// enregistrer le journal dans un fichier, et le reprendre
+$('#exporter').onclick = () => {
+  const blob = new Blob([JSON.stringify(store.get(CLE, []), null, 1)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'journal-geomancie-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#importer').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0;
+    const j = store.get(CLE, []), ids = new Set(j.map(x => String(x.id)));
+    const neufs = arr.filter(e => valide(e) && !ids.has(String(e.id)));
+    store.set(CLE, j.concat(neufs).sort((a, b) => String(b.date).localeCompare(String(a.date))));
+    $('#journal-msg').textContent = neufs.length ? `${neufs.length} tirage${neufs.length > 1 ? 's' : ''} ajouté${neufs.length > 1 ? 's' : ''} au journal.` : 'Aucun nouveau tirage dans ce fichier.';
+    rendreJournal();
+  } catch (e) { $('#journal-msg').textContent = 'Ce fichier n\u2019est pas un journal de géomancie.'; }
+  ev.target.value = '';
+};
+
+const RENDUS = {journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreBouclier, lecture: rendreLecture, question: () => { $('#q').value = T.question; }};
 </script>
 </body>
 </html>
