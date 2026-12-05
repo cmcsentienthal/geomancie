@@ -231,6 +231,10 @@ dialog h3{margin-top:16px}
   <div class="choix">
     <button class="carte" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Vous tracez chaque ligne de bâtons sur le sable de l'écran, sans compter. L'appli compte pour vous.</span></button>
     <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne. Vous tracez dans le sable, vous comptez, et vous indiquez pair ou impair.</span></button>
+    <button class="carte ouest-seul" data-maniere="cailloux"><b>Avec des cailloux, sur le sable de l'écran</b><span>Le bére des chasseurs : pour chaque rangée, posez des cailloux un par un, depuis le tas, sans compter. L'appli compte pour vous.</span></button>
+    <button class="carte ouest-seul" data-maniere="chapelet"><b>Avec le chapelet de 33 grains (siratu nabiu), sur l'écran</b><span>Pour chaque rangée, faites glisser des grains un par un, sans compter. L'appli compte pour vous.</span></button>
+    <button class="carte ouest-seul" data-maniere="cailloux-vrai"><b>Avec de vrais cailloux</b><span>Pour chaque rangée, posez vos cailloux sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
+    <button class="carte ouest-seul" data-maniere="chapelet-vrai"><b>Avec votre chapelet de 33 grains</b><span>Pour chaque rangée, faites glisser des grains sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
   </div>
 </section>
 
@@ -341,6 +345,7 @@ dialog h3{margin-top:16px}
     <h3>Dans le vrai sable, dehors</h3>
     <p>Emportez votre téléphone. L'appli vous guide ligne après ligne ; vous tracez dans la terre, vous comptez, puis vous touchez « Pair » ou « Impair ».</p>
     <h3>Combien de traits ?</h3>
+    <p>Pour la géomancie ouest-africaine, on peut aussi tirer avec des cailloux (le <i>bére</i> des chasseurs) ou avec le chapelet de 33 grains (<i>siratu nabiu</i>), à l'écran ou en vrai : pour chacune des seize rangées, on pose des cailloux ou l'on fait glisser des grains, sans compter (Kassibo 1992).</p>
     <p>Avec Agrippa : de 3 à 26 bâtons par ligne, seize lignes. Avec le système mandingue : deux courbes par signe, de 14 à 19 traits chacune, soit huit courbes (Jansen 2011). Avec la géomancie ouest-africaine : seize rangées de traits, sans nombre fixé, que l'on barre soi-même deux par deux, de la droite vers la gauche, jusqu'à ce qu'il en reste un ou deux (Kassibo 1992).</p>
     <p>Un nombre impair de traits donne un point, un nombre pair en donne deux.</p>
   </div>
@@ -513,7 +518,7 @@ history.replaceState({e: 'accueil'}, '', location.pathname);
 
 $$('[data-systeme]').forEach(b => b.onclick = () => { T.systeme = b.dataset.systeme; aller('question'); });
 $('#q').addEventListener('input', e => T.question = e.target.value.trim());
-$$('[data-maniere]').forEach(b => b.onclick = () => { T.maniere = b.dataset.maniere; T.comptes = Array(NB()).fill(null); T.bits = Array(NB()).fill(null); T.ligne = 0; T.mand = null; aller(T.maniere === 'doigt' ? 'tracedoigt' : 'trace'); });
+$$('[data-maniere]').forEach(b => b.onclick = () => { T.maniere = b.dataset.maniere; T.comptes = Array(NB()).fill(null); T.bits = Array(NB()).fill(null); T.ligne = 0; T.mand = null; aller(SUR_TOILE() ? 'tracedoigt' : 'trace'); });
 
 // ===================== Les seize lignes =====================
 // Agrippa : de 3 à 26 bâtons par ligne (règle donnée par Christine, d'après un livre d'un cheikh du XIXe siècle).
@@ -527,14 +532,18 @@ let phase = 'tracer';      // ouest-africain : « tracer » puis « barrer »
 let barres = [], barres_ok = new Set();
 function consignes(){
   const [a, b] = bornes();
-  $('#aide-sable').textContent = OUEST() ? 'Tracez vos traits debout, sans compter, puis barrez-les deux par deux d\u2019un trait couché, en commençant par la droite'
+  $('#aide-sable').textContent = T.maniere === 'cailloux' ? 'Faites glisser les cailloux du tas dans le sable, un par un, sans compter'
+    : T.maniere === 'chapelet' ? 'Faites glisser les grains du chapelet vers la gauche, un par un, sans compter'
+    : OUEST() ? 'Tracez vos traits debout, sans compter, puis barrez-les deux par deux d\u2019un trait couché, en commençant par la droite'
     : MAND() ? `Tracez une courbe de ${a} à ${b} traits dans le sable, sans compter` : `Tracez de ${a} à ${b} bâtons dans le sable, à l\u2019ombre de l\u2019arbre, sans compter`;
-  $('#consigne-sable').textContent = OUEST()
+  $('#consigne-sable').textContent = T.maniere === 'cailloux-vrai' ? 'Posez des petits cailloux un par un, sans compter. Comptez-les ensuite.'
+    : T.maniere === 'chapelet-vrai' ? 'Faites glisser des grains de votre chapelet, un par un, sans compter. Comptez-les ensuite.'
+    : OUEST()
     ? 'Tracez une rangée de traits dans le sable, sans compter. Puis barrez-les deux par deux, de la droite vers la gauche, jusqu\u2019à ce qu\u2019il en reste un ou deux.'
     : MAND()
     ? `Posez trois doigts dans le sable et tracez un trait vers la gauche. Puis, avec l\u2019index, tracez vers le haut une courbe de traits, de ${a} à ${b}, sans compter. Comptez-les ensuite.`
     : `Tracez une ligne de ${a} à ${b} bâtons dans le sable, de droite à gauche, sans compter. Puis comptez-les.`;
-  $('#finie').textContent = MAND() ? 'Courbe terminée' : 'Ligne terminée';
+  $('#finie').textContent = MAND() ? 'Courbe terminée' : ['cailloux', 'chapelet'].includes(T.maniere) || OUEST() ? 'Rangée terminée' : 'Ligne terminée';
   $('#t-trace').textContent = MAND() ? 'Les huit courbes' : 'Les seize lignes';
 }
 const meres = () => [0,1,2,3].map(m => T.bits.slice(m * 4, m * 4 + 4));
@@ -560,9 +569,9 @@ const libLigne = k => OUEST() ? `Rangée <b>${k + 1}</b> sur 16 · ${ORD[Math.fl
 function rendreTrace(){
   if (T.ligne === 0) $('#res-sable').textContent = '';
   consignes();
-  $$('.mode').forEach(m => m.hidden = m.id !== 'mode-' + T.maniere);
+  $$('.mode').forEach(m => m.hidden = m.id !== 'mode-' + (VRAI() ? 'sable' : T.maniere));
   rendreProgres();
-  if (T.maniere === 'sable') $('#info-sable').innerHTML = libLigne(T.ligne);
+  if (VRAI()) $('#info-sable').innerHTML = libLigne(T.ligne);
 }
 function rendreDoigt(){
   if (T.ligne === 0) $('#res-doigt').textContent = '';
@@ -601,8 +610,47 @@ function preparerToile(){
   const r = toile.getBoundingClientRect(), d = devicePixelRatio || 1;
   toile.width = Math.round(r.width * d); toile.height = Math.round(r.height * d);
   ctx.setTransform(d, 0, 0, d, 0, 0);
-  traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; dessiner(); majDoigt();
+  traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; cailloux = []; placerGrains(); prise = null; dessiner(); majDoigt();
 }
+// --- Ouest-africain : les cailloux (bére) et le chapelet de 33 grains (siratu nabiu), Kassibo 1992, p. 564-565.
+// Kassibo ne décrit pas le geste : à l'écran, on pose les cailloux un par un depuis un tas, ou l'on fait glisser les grains un par un.
+const SUR_TOILE = () => ['doigt', 'cailloux', 'chapelet'].includes(T.maniere);
+const VRAI = () => ['sable', 'cailloux-vrai', 'chapelet-vrai'].includes(T.maniere);
+let cailloux = [], grains = [], prise = null;
+const L = () => toile.width / (devicePixelRatio || 1), Hh = () => toile.height / (devicePixelRatio || 1);
+const tas = () => ({x: L() * .8, y: HORIZON + (Hh() - HORIZON) * .55, r: 38});
+function pierre(x, y, r, teinte, angle){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(40,16,6,.35)'; ctx.beginPath(); ctx.ellipse(2, 3, r * 1.15, r * .8, 0, 0, 7); ctx.fill();          // ombre
+  const g = ctx.createRadialGradient(-r * .35, -r * .35, 1, 0, 0, r * 1.2);
+  g.addColorStop(0, `hsl(${teinte},18%,72%)`); g.addColorStop(1, `hsl(${teinte},22%,38%)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * .8, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function dessinerTas(){
+  const t = tas();
+  for (let k = 0; k < 14; k++){ const a = k * 2.399, d = Math.sqrt(k) * 9; pierre(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d * .6, 7 + (k * 7) % 4, 25 + (k * 37) % 30, a); }
+}
+// le chapelet : un fil courbe, 33 grains ; ceux qu'on a fait glisser passent à gauche
+const fil = u => { const x0 = L() * .1, x1 = L() * .9, yb = HORIZON + (Hh() - HORIZON) * .42; return [x0 + (x1 - x0) * u, yb + Math.sin(u * Math.PI) * 38]; };
+function placerGrains(){ grains = Array.from({length: 33}, (_, k) => ({pris: false, k})); }
+function posGrain(g){
+  const pris = grains.filter(x => x.pris), libres = grains.filter(x => !x.pris);
+  const pas = .024;
+  if (g.pris){ const i = pris.indexOf(g); return fil(.04 + i * pas); }
+  const i = libres.indexOf(g); return fil(.96 - (libres.length - 1 - i) * pas);
+}
+function dessinerChapelet(){
+  ctx.strokeStyle = 'rgba(60,30,12,.8)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let u = 0; u <= 1.0001; u += .02){ const [x, y] = fil(u); u ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  grains.forEach(g => {
+    let [x, y] = posGrain(g); if (prise && prise.g === g){ x = prise.x; y = prise.y; }
+    const gr = ctx.createRadialGradient(x - 2.5, y - 2.5, 1, x, y, 10);
+    gr.addColorStop(0, '#f3d9a4'); gr.addColorStop(1, '#7a4a1c');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill();
+  });
+}
+
 function sillon(pts){
   if (pts.length === 1){ const [x, y] = pts[0]; ctx.fillStyle = 'rgba(55,22,8,.6)'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,225,190,.35)'; ctx.beginPath(); ctx.arc(x + 1.5, y + 2, 3, 0, 7); ctx.fill(); return; }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -612,9 +660,12 @@ function sillon(pts){
 }
 function dessiner(){
   ctx.clearRect(0, 0, toile.width, toile.height);
+  if (T.maniere === 'cailloux'){ dessinerTas(); cailloux.forEach(c => pierre(c.x, c.y, c.r, c.t, c.a)); if (prise) pierre(prise.x, prise.y, 8, 30, 0); return; }
+  if (T.maniere === 'chapelet'){ dessinerChapelet(); return; }
   traits.forEach(sillon); barres.forEach(sillon);
   if (encours) sillon(encours);
 }
+const nbGestes = () => T.maniere === 'cailloux' ? cailloux.length : T.maniere === 'chapelet' ? grains.filter(g => g.pris).length : traits.length;
 // --- ouest-africain : barrer deux par deux, de la droite vers la gauche ---
 const restants = () => traits.map((t, i) => i).filter(i => !barres_ok.has(i));
 const xMoyen = t => t.reduce((s, p) => s + p[0], 0) / t.length;
@@ -634,16 +685,38 @@ function essayerBarre(b){
   const n = restants().length;
   $('#res-doigt').textContent = n <= 2 ? `Il reste ${n} trait${n > 1 ? 's' : ''} : ${n === 1 ? 'impair, un point' : 'pair, deux points'}.` : '';
 }
-function majDoigt(){ $('#finie').disabled = OUEST() ? (traits.length === 0 || restants().length > 2) : traits.length < bornes()[0]; }
+function majDoigt(){ if (['cailloux', 'chapelet'].includes(T.maniere)){ $('#finie').disabled = nbGestes() === 0; return; } $('#finie').disabled = OUEST() ? (traits.length === 0 || restants().length > 2) : traits.length < bornes()[0]; }
 const pos = ev => { const r = toile.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
 const SOUS = 10;   // marge sous l'horizon : on trace dans la terre, jamais dans le ciel
 toile.addEventListener('pointerdown', ev => {
   const p = pos(ev);
+  if (T.maniere === 'cailloux'){
+    const t = tas();
+    if (Math.hypot(p[0] - t.x, p[1] - t.y) > t.r){ $('#res-doigt').textContent = 'Prenez un caillou dans le tas, puis faites-le glisser dans le sable.'; return; }
+    toile.setPointerCapture(ev.pointerId); prise = {x: p[0], y: p[1], x0: p[0], y0: p[1]}; $('#aide-sable').style.opacity = 0; dessiner(); return;
+  }
+  if (T.maniere === 'chapelet'){
+    const libres = grains.filter(g => !g.pris);
+    const g = libres.find(g => { const [x, y] = posGrain(g); return Math.hypot(p[0] - x, p[1] - y) < 18; });
+    if (!g){ $('#res-doigt').textContent = libres.length ? 'Prenez un grain à droite du chapelet, puis faites-le glisser vers la gauche.' : 'Tous les grains sont passés : touchez « Rangée terminée ».'; return; }
+    toile.setPointerCapture(ev.pointerId); prise = {g, x: p[0], y: p[1], x0: p[0]}; $('#aide-sable').style.opacity = 0; dessiner(); return;
+  }
   if (p[1] < HORIZON + SOUS){ $('#res-doigt').textContent = 'Tracez dans le sable, sous l\u2019horizon.'; return; }
   toile.setPointerCapture(ev.pointerId); encours = [p]; $('#aide-sable').style.opacity = 0; dessiner();
 });
-toile.addEventListener('pointermove', ev => { if (!encours) return; const p = pos(ev); p[1] = Math.max(p[1], HORIZON + SOUS); encours.push(p); dessiner(); });
+toile.addEventListener('pointermove', ev => { if (prise){ const p = pos(ev); prise.x = p[0]; prise.y = T.maniere === 'chapelet' ? fil(Math.min(.96, Math.max(.04, (p[0] - L() * .1) / (L() * .8))))[1] : p[1]; dessiner(); return; } if (!encours) return; const p = pos(ev); p[1] = Math.max(p[1], HORIZON + SOUS); encours.push(p); dessiner(); });
 const finTrait = () => {
+  if (prise){
+    const P = prise; prise = null;
+    if (T.maniere === 'cailloux'){
+      const t = tas();
+      if (Math.hypot(P.x - t.x, P.y - t.y) <= t.r + 6){ $('#res-doigt').textContent = 'Posez le caillou dans le sable, hors du tas.'; }
+      else if (P.y < HORIZON + SOUS){ $('#res-doigt').textContent = 'Posez le caillou dans le sable, sous l\u2019horizon.'; }
+      else { cailloux.push({x: P.x, y: P.y, r: 6 + Math.random() * 3, t: 20 + Math.random() * 35, a: Math.random() * 3}); $('#res-doigt').textContent = ''; }
+    } else if (P.x0 - P.x > 25){ P.g.pris = true; $('#res-doigt').textContent = ''; }
+    else $('#res-doigt').textContent = 'Faites glisser le grain vers la gauche.';
+    dessiner(); majDoigt(); return;
+  }
   if (!encours) return;
   const [x0, y0] = encours[0], [x1, y1] = encours[encours.length - 1];
   if (Math.hypot(x1 - x0, y1 - y0) < 20){            // un simple appui ne compte pas : le geste du bâton est voulu
@@ -665,15 +738,16 @@ const finTrait = () => {
   traits.push(encours); encours = null; dessiner(); majDoigt();
 };
 toile.addEventListener('pointerup', finTrait); toile.addEventListener('pointercancel', finTrait);
-$('#effacer').onclick = () => { traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; consignes(); dessiner(); majDoigt(); $('#res-doigt').textContent = ''; $('#aide-sable').style.opacity = 1; };
+$('#effacer').onclick = () => { traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; cailloux = []; placerGrains(); consignes(); dessiner(); majDoigt(); $('#res-doigt').textContent = ''; $('#aide-sable').style.opacity = 1; };
 $('#finie').onclick = () => {
-  const c = traits.length, bit = c % 2 ? 1 : 2;
-  $('#res-doigt').textContent = `${c} trait${c > 1 ? 's' : ''} : ${bit === 1 ? 'impair, un point' : 'pair, deux points'}`;
-  if (!poser(c, bit)){ $('#info-doigt').innerHTML = libLigne(T.ligne); traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; consignes(); $('#aide-sable').style.opacity = 1; dessiner(); majDoigt(); }
+  const c = nbGestes(), bit = c % 2 ? 1 : 2;
+  const quoi = T.maniere === 'cailloux' ? 'caillou' : T.maniere === 'chapelet' ? 'grain' : 'trait';
+  $('#res-doigt').textContent = `${c} ${quoi}${c > 1 ? (quoi === 'caillou' ? 'x' : 's') : ''} : ${bit === 1 ? 'impair, un point' : 'pair, deux points'}`;
+  if (!poser(c, bit)){ $('#info-doigt').innerHTML = libLigne(T.ligne); traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; cailloux = []; placerGrains(); consignes(); $('#aide-sable').style.opacity = 1; dessiner(); majDoigt(); }
 };
 addEventListener('resize', () => { if ($('#construction').classList.contains('actif')) rendreConstr(); });
 // (ouest-africain : les traits et les barres gardent leurs positions au redimensionnement)
-addEventListener('resize', () => { if ($('#tracedoigt').classList.contains('actif')) { const t = traits, b = barres, ok = barres_ok, ph = phase; preparerToile(); traits = t; barres = b; barres_ok = ok; phase = ph; dessiner(); majDoigt(); } });
+addEventListener('resize', () => { if ($('#tracedoigt').classList.contains('actif')) { const t = traits, b = barres, ok = barres_ok, ph = phase, ca = cailloux, gr = grains; preparerToile(); traits = t; barres = b; barres_ok = ok; phase = ph; cailloux = ca; grains = gr; dessiner(); majDoigt(); } });
 
 // ===================== Le bouclier =====================
 // cases 1-4 Mères, 5-8 Filles, 9-12 Nièces, 13 Témoin droit, 14 Témoin gauche, 15 Juge, 16 Sentence
@@ -1130,7 +1204,7 @@ const store = {
   set(k, v){ const x = JSON.stringify(v); try { if (this.ok) localStorage.setItem(k, x); else this.mem[k] = x; } catch (e) { this.mem[k] = x; } }
 };
 const CLE = 'geo_journal';
-const MANIERES = {doigt: 'au doigt, sur le sable de l\u2019écran', sable: 'dans le vrai sable'};
+const MANIERES = {doigt: 'au doigt, sur le sable de l\u2019écran', sable: 'dans le vrai sable', cailloux: 'avec des cailloux, sur l\u2019écran', chapelet: 'avec le chapelet de 33 grains, sur l\u2019écran', 'cailloux-vrai': 'avec de vrais cailloux', 'chapelet-vrai': 'avec un vrai chapelet'};
 const rangee4 = r => Array.isArray(r) && r.length === 4 && r.every(b => b === 1 || b === 2);
 const valide = e => e && (e.systeme === 'mandingue'
   ? Array.isArray(e.depart) && e.depart.length === 4 && e.depart.every(rangee4) && Number.isInteger(e.etape) && e.etape >= 1 && e.etape <= MAX_ETAPES_M
@@ -1207,7 +1281,7 @@ $('#importer').onchange = async ev => {
   ev.target.value = '';
 };
 
-const RENDUS = {mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#q').value = T.question; }};
+const RENDUS = {maniere: () => $$('.ouest-seul').forEach(c => c.hidden = !OUEST()), mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#q').value = T.question; }};
 </script>
 </body>
 </html>
