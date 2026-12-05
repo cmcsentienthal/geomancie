@@ -16,6 +16,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100dvh;background:var(--nuit);color:var(--encre);font:16px/1.55 var(--sans)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--nuit) url(fond.jpg) left top/cover no-repeat}
@@ -165,6 +166,12 @@ th{color:var(--encre2);font-weight:500;width:42%}
 .presence .fig{--p:5px;--g:3px}
 .presence.absent{opacity:.5}
 .fermer{float:right}
+.fa-paire{display:flex;gap:28px;justify-content:center;text-align:center;margin-bottom:10px}
+.traits-fa{display:flex;flex-direction:column;align-items:center;font-family:var(--serif);font-size:1.3rem;letter-spacing:4px;line-height:1.15;margin-bottom:6px}
+.fa-branches{display:flex;gap:24px;justify-content:center}
+.fa-branches > div{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.noix-bascule{min-height:44px}
+.noix-bascule.ouverte{background:rgba(232,210,168,.25);border-color:var(--ocre)}
 .panneau.bandeau{padding:10px 18px}
 .panneau.bandeau h3{margin:0;font-size:1.15rem;color:var(--ocre)}
 .panneau.bandeau p{margin:.3em 0 12px}
@@ -216,7 +223,7 @@ dialog h3{margin-top:16px}
     <button class="carte" data-systeme="agrippa16"><b>Le bouclier d'Agrippa avec la seizième figure</b></button>
     <button class="carte" data-systeme="mandingue"><b>Le système mandingue à 22 cases</b></button>
     <button class="carte" data-systeme="ouestaf"><b>La géomancie ouest-africaine à seize maisons</b></button>
-    <div class="carte" aria-disabled="true" title="Bientôt dans l’appli"><b>Le Fa</b></div>
+    <button class="carte" data-systeme="fa"><b>Le Fa</b></button>
   </div>
 </section>
 
@@ -225,10 +232,11 @@ dialog h3{margin-top:16px}
   <div class="sable-droite">
   <div class="panneau">
     <div class="etiquette">Étape 2 sur 5</div>
-    <h2 id="t-question">Votre question</h2>
-    <label for="q" class="vh">Votre question</label>
+    <h2 id="t-question">Ta question</h2>
+    <label for="q" class="vh">Ta question</label>
     <textarea id="q" rows="3" placeholder="Écrivez votre question…" style="width:100%;font:inherit;color:var(--encre);background:rgba(255,240,220,.07);border:1px solid var(--bord);border-radius:12px;padding:12px;resize:vertical"></textarea>
     <p class="consigne">Pensez très fort à votre question, puis ne pensez plus à rien pendant le tracé.</p>
+    <p class="fa-seul" id="conseil-fa">Pour le Fa, posez une question claire, simple, une seule à la fois, et dites-la de façon positive. <span class="src">(Cakpo 2016)</span></p>
   </div>
   <div class="rangee"><button class="btn fort" data-aller="maniere">Continuer</button></div>
   </div>
@@ -239,19 +247,23 @@ dialog h3{margin-top:16px}
   <div class="panneau">
     <div class="etiquette">Étape 3 sur 5</div>
     <h2 id="t-maniere">La manière de tirer</h2>
-    <p>Les seize lignes donnent les quatre Mères. Une ligne au nombre impair donne un point, une ligne au nombre pair en donne deux.</p>
+    <p id="intro-maniere">Les seize lignes donnent les quatre Mères. Une ligne au nombre impair donne un point, une ligne au nombre pair en donne deux.</p>
   </div>
   <div class="panneau bandeau"><h3>À l'écran</h3><p>Faites le geste sans compter : l'appli compte pour vous.</p>
   <div class="choix">
-    <button class="carte" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Tracez chaque ligne de bâtons dans le sable.</span></button>
+    <button class="carte pas-fa" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Tracez chaque ligne de bâtons dans le sable.</span></button>
     <button class="carte ouest-seul" data-maniere="cailloux"><b>Avec des cailloux, sur le sable de l'écran</b><span>Le bére des chasseurs : pour chaque rangée, posez des cailloux un par un, depuis le tas.</span></button>
     <button class="carte ouest-seul" data-maniere="chapelet"><b>Avec le chapelet de 33 grains (siratu nabiu), sur l'écran</b><span>Pour chaque rangée, faites tourner les grains un par un sous le pouce.</span></button>
+    <button class="carte fa-seul" data-maniere="fa-chapelet"><b>Le chapelet du Fa, sur l'écran</b><span>Saisissez le chapelet de huit demi-noix et lancez-le près du plateau.</span></button>
+    <button class="carte fa-seul" data-maniere="fa-noix"><b>Les noix de palme, sur l'écran</b><span>Huit fois, prenez une poignée de noix dans la main gauche.</span></button>
   </div></div>
   <div class="panneau bandeau"><h3>Dans la nature</h3><p>Faites le geste sans compter, puis comptez et indiquez pair ou impair.</p>
   <div class="choix">
-    <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne ; vous tracez dans le sable.</span></button>
+    <button class="carte pas-fa" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne ; vous tracez dans le sable.</span></button>
     <button class="carte ouest-seul" data-maniere="cailloux-vrai"><b>Avec de vrais cailloux</b><span>Pour chaque rangée, posez vos cailloux un par un.</span></button>
     <button class="carte ouest-seul" data-maniere="chapelet-vrai"><b>Avec votre chapelet de 33 grains</b><span>Pour chaque rangée, faites glisser des grains un par un.</span></button>
+    <button class="carte fa-seul" data-maniere="fa-chapelet-vrai"><b>Avec votre chapelet du Fa</b><span>Lancez-le, puis indiquez pour chaque demi-noix si elle est ouverte ou fermée.</span></button>
+    <button class="carte fa-seul" data-maniere="fa-noix-vrai"><b>Avec vos noix de palme</b><span>Huit fois, prenez-en le plus possible de la main droite et dites combien il en reste.</span></button>
   </div></div>
 </section>
 
@@ -274,6 +286,24 @@ dialog h3{margin-top:16px}
     </div>
     <div class="resultat" id="res-sable" aria-live="polite"></div>
     <div class="rangee"><button class="btn" id="precedente">Revenir à la ligne précédente</button></div>
+  </div>
+
+  <div id="mode-fachap" class="mode">
+    <div class="panneau"><p>Tenez votre chapelet par le milieu et lancez-le. Puis, pour chaque demi-noix, touchez son bouton : ouverte (côté creux) donne un trait, fermée (côté bombé) en donne deux.</p></div>
+    <div class="panneau fa-branches" id="fa-noix-boutons"></div>
+    <div class="rangee"><button class="btn fort" id="fa-valider">Lire le tirage</button></div>
+  </div>
+
+  <div id="mode-fanoix" class="mode">
+    <div class="panneau">
+      <p class="ligne-info" id="fa-info-noix"></p>
+      <p>Tenez les noix dans la main gauche et prenez-en le plus possible de la main droite. Il doit en rester une ou deux ; sinon, recommencez.</p>
+    </div>
+    <div class="gros">
+      <button class="btn" data-reste="2">Il en reste deux<br><small>un trait</small></button>
+      <button class="btn" data-reste="1">Il en reste une<br><small>deux traits</small></button>
+    </div>
+    <div class="resultat" id="res-fanoix" aria-live="polite"></div>
   </div>
 </section>
 
@@ -346,7 +376,7 @@ dialog h3{margin-top:16px}
   <div class="panneau">
     <h2 id="t-aide">La marche à suivre</h2>
     <ol class="etapes-aide">
-      <li><b>Choisir le système.</b> Le bouclier d'Agrippa, le système mandingue à 22 cases ou la géomancie ouest-africaine à seize maisons. Le Fa arrivera plus tard.</li>
+      <li><b>Choisir le système.</b> Le bouclier d'Agrippa, le système mandingue à 22 cases, la géomancie ouest-africaine à seize maisons ou le Fa.</li>
       <li><b>Écrire sa question.</b> Pensez-y très fort, puis ne pensez plus à rien pendant le tracé.</li>
       <li><b>Choisir la manière de tirer.</b> Au doigt, sur le sable de l'écran, ou dans le vrai sable, dehors.</li>
       <li><b>Tracer, sans compter.</b> Prenez votre temps : c'est vous qui faites le tirage.</li>
@@ -383,6 +413,12 @@ dialog h3{margin-top:16px}
     <p>Pour lire, choisissez la maison de votre question : l'appli donne le sens de la maison, et pour la figure qui y tombe son nom chez Kaïtina, son symbolisme, sa nature (<i>jinn</i> ou être humain), ses correspondances et son offrande, d'après Kassibo (1992).</p>
   </div>
   <div class="panneau">
+    <h2>Le Fa</h2>
+    <p>Le chapelet du Fa compte huit demi-noix de palme, tenues par le milieu en deux branches de quatre, la mâle et la femelle (marquée d'un cauri). On le lance : une demi-noix ouverte donne un trait (I), fermée deux traits (II). Chaque branche donne une figure, d'où 16 × 16 = 256 combinaisons, et les signes s'inscrivent dans le sable du plateau de Fa (Cakpo 2016).</p>
+    <p>Avec les noix de palme, on les tient dans la main gauche et on en prend le plus possible de la droite : s'il en reste deux, un trait ; s'il en reste une, deux traits ; sinon on recommence (<i>Théorie et pratique de la géomancie</i>).</p>
+    <p>À chaque combinaison correspondent des récits ; nos sources n'en donnent que pour deux, Abla-meji et Loso-meji.</p>
+  </div>
+  <div class="panneau">
     <h2>Mon journal</h2>
     <p>Vos tirages restent dans cet appareil, rien n'est envoyé sur Internet. Pour ne pas les perdre, enregistrez votre journal dans un fichier.</p>
     <div class="rangee" style="justify-content:flex-start"><button class="btn" data-aller="journal">Ouvrir mon journal</button></div>
@@ -393,6 +429,8 @@ dialog h3{margin-top:16px}
       <li>Agrippa, <i>Of Geomancy</i>, traduction anglaise de Robert Turner, 1655.</li>
       <li>Franz Hartmann, <i>The Principles of Astrological Geomancy</i>, Londres, 1889.</li>
       <li>Bréhima Kassibo, « La géomancie ouest-africaine. Formes endogènes et emprunts extérieurs », <i>Cahiers d'études africaines</i>, 128, 1992.</li>
+      <li>Erick Cakpo, « Les prophètes de sable : la géomancie et les plateaux d'art divinatoire africains », séminaire du centre Écritures, 2016.</li>
+      <li>Jean-Paul Ronecker, <i>Théorie et pratique de la géomancie</i>.</li>
       <li>Jan Jansen, « Éducation arithmétique sous forme d'apprentissage. La géomancie dans les Monts Mandingues », <i>Cahiers d'études africaines</i>, 201, 2011.</li>
     </ul>
     <p><a href="#mentions" data-aller="mentions">Mentions légales</a></p>
@@ -423,13 +461,26 @@ dialog h3{margin-top:16px}
   <div class="panneau">
     <h3>Crédits</h3>
     <p>Le tableau de fond a été composé pour l’appli : la terre et le flamboyant ont été créés avec Canva, le ciel et les étoiles (la Croix du Sud et le Centaure, à leurs vraies positions) ont été dessinés par programme.</p>
-    <p>Textes d’Agrippa (<i>Of Geomancy</i>, traduction de Robert Turner, 1655) et de Franz Hartmann (<i>The Principles of Astrological Geomancy</i>, 1889) : domaine public, traduits en français pour l’appli. Les travaux de Bréhima Kassibo (1992) et de Jan Jansen (2011) sont cités avec leurs références ; leurs figures ne sont pas reproduites.</p>
+    <p>Textes d’Agrippa (<i>Of Geomancy</i>, traduction de Robert Turner, 1655) et de Franz Hartmann (<i>The Principles of Astrological Geomancy</i>, 1889) : domaine public, traduits en français pour l’appli. Les travaux de Bréhima Kassibo (1992), de Jan Jansen (2011), d’Erick Cakpo (2016) et de Jean-Paul Ronecker (Théorie et pratique de la géomancie) sont cités avec leurs références ; leurs figures ne sont pas reproduites.</p>
   </div>
   <div class="panneau">
     <h3>Intelligence artificielle</h3>
     <p>Appli générée avec l’aide de l’IA.</p>
   </div>
   <p class="pied">Proposée gracieusement par Christine-Marie de <a href="https://cap555.fr/">Cap555</a></p>
+</section>
+
+<!-- =================== Le Fa : la lecture =================== -->
+<section id="falect" class="ecran" aria-labelledby="t-falect">
+  <div class="panneau">
+    <div class="etiquette">Le Fa</div>
+    <h2 id="t-falect">Le tirage</h2>
+    <p id="fa-q"></p>
+  </div>
+  <div class="panneau" id="fa-figures"></div>
+  <div class="panneau" id="fa-recits"></div>
+  <div class="resultat" id="fa-garde-msg" aria-live="polite"></div>
+  <div class="rangee"><button class="btn fort" id="fa-garder">Garder dans mon journal</button><button class="btn" data-aller="accueil">Nouveau tirage</button></div>
 </section>
 
 <!-- =================== Mon journal =================== -->
@@ -545,7 +596,7 @@ $$('[data-maniere]').forEach(b => b.onclick = () => { T.maniere = b.dataset.mani
 // Ouest-africain : traits sans nombre fixé, barrés deux par deux de la droite vers la gauche (Kassibo 1992, p. 561).
 const MAND = () => T.systeme === 'mandingue';
 const OUEST = () => T.systeme === 'ouestaf';
-const NB = () => MAND() ? 8 : 16;
+const NB = () => MAND() || T.systeme === 'fa' ? 8 : 16;
 const bornes = () => MAND() ? [14, 19] : OUEST() ? [1, 999] : [3, 26];
 let phase = 'tracer';      // ouest-africain : « tracer » puis « barrer »
 let barres = [], barres_ok = new Set();
@@ -567,6 +618,11 @@ function consignes(){
 }
 const meres = () => [0,1,2,3].map(m => T.bits.slice(m * 4, m * 4 + 4));
 function rendreProgres(){
+  if (T.systeme === 'fa'){
+    const ch = (T.maniere || '').startsWith('fa-chapelet');
+    const html = [0, 1].map(m => `<div class="mere ${T.ligne >= m * 4 && T.ligne < m * 4 + 4 ? 'cour' : ''}">${ch ? (m ? 'mâle' : 'femelle') : (m ? 'figure 2' : 'figure 1')}<span class="fig">${[0,1,2,3].map(l => { const b = T.bits[m * 4 + l]; return b ? `<span class="l">${b === 1 ? '<i></i>' : '<i></i><i></i>'}</span>` : '<span class="l vide"><i></i></span>'; }).join('')}</span></div>`).join('');
+    $$('.js-progres').forEach(e => e.innerHTML = html); return;
+  }
   if (MAND()){   // quatre signes de départ : lignes 1 et 3 toujours paires, lignes 2 et 4 données par les courbes
     const html = [0,1,2,3].map(m => {
       const l = r => `<span class="l">${r === 1 ? '<i></i>' : '<i></i><i></i>'}</span>`, v = '<span class="l vide"><i></i></span>', f = '<span class="l fixe"><i></i><i></i></span>';
@@ -584,8 +640,9 @@ function rendreProgres(){
   }).join('');
   $$('.js-progres').forEach(e => e.innerHTML = html);
 }
-const libLigne = k => OUEST() ? `Rangée <b>${k + 1}</b> sur 16 · ${ORD[Math.floor(k / 4)]} mère, ${RANGS[k % 4]}` : MAND() ? `Signe <b>${Math.floor(k / 2) + 1}</b> sur 4 · ${k % 2 ? 'courbe intérieure' : 'courbe extérieure'}` : `Ligne <b>${k + 1}</b> sur 16 · ${ORD[Math.floor(k / 4)]} Mère, ${RANGS[k % 4]}`;
+const libLigne = k => T.systeme === 'fa' ? (k >= 8 ? 'Les deux figures sont tirées' : `Poignée <b>${k + 1}</b> sur 8 · ${k < 4 ? 'première' : 'seconde'} figure, ligne ${k % 4 + 1}`) : OUEST() ? `Rangée <b>${k + 1}</b> sur 16 · ${ORD[Math.floor(k / 4)]} mère, ${RANGS[k % 4]}` : MAND() ? `Signe <b>${Math.floor(k / 2) + 1}</b> sur 4 · ${k % 2 ? 'courbe intérieure' : 'courbe extérieure'}` : `Ligne <b>${k + 1}</b> sur 16 · ${ORD[Math.floor(k / 4)]} Mère, ${RANGS[k % 4]}`;
 function rendreTrace(){
+  if (T.systeme === 'fa'){ $$('.mode').forEach(m => m.hidden = true); $('#t-trace').textContent = T.maniere === 'fa-noix-vrai' ? 'Les huit poignées' : 'Le chapelet'; rendreProgres(); rendreFaNature(); return; }
   if (T.ligne === 0) $('#res-sable').textContent = '';
   consignes();
   $$('.mode').forEach(m => m.hidden = m.id !== 'mode-' + (VRAI() ? 'sable' : T.maniere));
@@ -594,6 +651,14 @@ function rendreTrace(){
 }
 function rendreDoigt(){
   if (T.ligne === 0) $('#res-doigt').textContent = '';
+  if (T.systeme === 'fa'){
+    faLance = null; faNoix = {reste: null, t: 0};
+    $('#aide-sable').textContent = FA_CHAP() ? 'Saisissez le chapelet, à droite du plateau, et lancez-le d\u2019un geste' : 'Huit fois, prenez une poignée de noix dans la main gauche : glissez depuis le tas vers la droite';
+    $('#aide-sable').style.opacity = 1; $('#effacer').hidden = true; $('#finie').hidden = true;
+    rendreProgres(); $('#info-doigt').innerHTML = FA_CHAP() ? 'Le chapelet du Fa' : libLigne(T.ligne);
+    requestAnimationFrame(preparerToile); return;
+  }
+  $('#effacer').hidden = false; $('#finie').hidden = false;
   consignes();
   $('#aide-sable').style.opacity = 1;
   rendreProgres(); $('#info-doigt').innerHTML = libLigne(T.ligne);
@@ -616,6 +681,14 @@ $$('[data-parite]').forEach(b => b.onclick = () => {
   $('#res-sable').textContent = bit === 1 ? 'Impair : un point' : 'Pair : deux points';
   if (!poser(null, bit)) $('#info-sable').innerHTML = libLigne(T.ligne);
 });
+$('#fa-valider').onclick = () => { for (let k = 0; k < 8; k++) T.bits[k] = T.bits[k] || 2; T.ligne = 8; finirFa(); };
+$$('[data-reste]').forEach(b => b.onclick = () => {
+  const r = +b.dataset.reste, bit = r === 2 ? 1 : 2;
+  T.bits[T.ligne] = bit; T.comptes[T.ligne] = r; T.ligne++;
+  $('#res-fanoix').textContent = `Il en reste ${r === 1 ? 'une' : 'deux'} : ${bit === 1 ? 'un trait' : 'deux traits'}.`;
+  rendreProgres(); $('#fa-info-noix').innerHTML = libLigne(T.ligne);
+  if (T.ligne >= 8) setTimeout(finirFa, 700);
+});
 $('#precedente').onclick = () => {
   if (T.ligne === 0) return;
   T.ligne--; T.bits[T.ligne] = null; T.comptes[T.ligne] = null;
@@ -633,7 +706,7 @@ function preparerToile(){
 }
 // --- Ouest-africain : les cailloux (bére) et le chapelet de 33 grains (siratu nabiu), Kassibo 1992, p. 564-565.
 // Kassibo ne décrit pas le geste : à l'écran, on pose les cailloux un par un depuis un tas, ou l'on fait glisser les grains un par un.
-const SUR_TOILE = () => ['doigt', 'cailloux', 'chapelet'].includes(T.maniere);
+const SUR_TOILE = () => ['doigt', 'cailloux', 'chapelet', 'fa-chapelet', 'fa-noix'].includes(T.maniere);
 const VRAI = () => ['sable', 'cailloux-vrai', 'chapelet-vrai'].includes(T.maniere);
 let cailloux = [], prise = null;
 const L = () => toile.width / (devicePixelRatio || 1), Hh = () => toile.height / (devicePixelRatio || 1);
@@ -697,6 +770,7 @@ function sillon(pts){
 }
 function dessiner(){
   ctx.clearRect(0, 0, toile.width, toile.height);
+  if (T.systeme === 'fa'){ dessinerFa(); return; }
   if (T.maniere === 'cailloux'){ dessinerTas(); cailloux.forEach(c => pierre(c.x, c.y, c.r, c.t, c.a)); if (prise) pierre(prise.x, prise.y, 8, 30, 0); return; }
   if (T.maniere === 'chapelet'){ dessinerChapelet(); return; }
   traits.forEach(sillon); barres.forEach(sillon);
@@ -727,6 +801,7 @@ const pos = ev => { const r = toile.getBoundingClientRect(); return [ev.clientX 
 const SOUS = 10;   // marge sous l'horizon : on trace dans la terre, jamais dans le ciel
 toile.addEventListener('pointerdown', ev => {
   const p = pos(ev);
+  if (T.systeme === 'fa'){ if (faDown(p)){ toile.setPointerCapture(ev.pointerId); prise = {fa: true, x0: p[0], y0: p[1], x: p[0], y: p[1]}; $('#aide-sable').style.opacity = 0; } return; }
   if (T.maniere === 'cailloux'){
     const t = tas();
     if (Math.hypot(p[0] - t.x, p[1] - t.y) > t.r){ $('#res-doigt').textContent = 'Prenez un caillou dans le tas, puis faites-le glisser dans le sable.'; return; }
@@ -741,6 +816,7 @@ toile.addEventListener('pointerdown', ev => {
   toile.setPointerCapture(ev.pointerId); encours = [p]; $('#aide-sable').style.opacity = 0; dessiner();
 });
 toile.addEventListener('pointermove', ev => {
+  if (prise && prise.fa){ const p = pos(ev); prise.x = p[0]; prise.y = p[1]; return; }
   if (prise && prise.chap){   // on fait tourner : seul le sens des aiguilles d'une montre fait avancer les grains
     const b = boucle(), a = angleDe(b, pos(ev)); let d = a - prise.a;
     if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
@@ -749,6 +825,7 @@ toile.addEventListener('pointermove', ev => {
   }
   if (prise){ const p = pos(ev); prise.x = p[0]; prise.y = p[1]; dessiner(); return; } if (!encours) return; const p = pos(ev); p[1] = Math.max(p[1], HORIZON + SOUS); encours.push(p); dessiner(); });
 const finTrait = () => {
+  if (prise && prise.fa){ const P = prise; prise = null; faUp([P.x - P.x0, P.y - P.y0]); return; }
   if (prise){
     const P = prise; prise = null;
     if (T.maniere === 'cailloux'){
@@ -782,6 +859,7 @@ const finTrait = () => {
 toile.addEventListener('pointerup', finTrait); toile.addEventListener('pointercancel', finTrait);
 $('#effacer').onclick = () => { traits = []; barres = []; barres_ok = new Set(); phase = 'tracer'; cailloux = []; placerGrains(); consignes(); dessiner(); majDoigt(); $('#res-doigt').textContent = ''; $('#aide-sable').style.opacity = 1; };
 $('#finie').onclick = () => {
+  if (T.systeme === 'fa'){ finirFa(); return; }
   const c = nbGestes(), bit = c % 2 ? 1 : 2;
   const quoi = T.maniere === 'cailloux' ? 'caillou' : T.maniere === 'chapelet' ? 'grain' : 'trait';
   $('#res-doigt').textContent = `${c} ${quoi}${c > 1 ? (quoi === 'caillou' ? 'x' : 's') : ''} : ${bit === 1 ? 'impair, un point' : 'pair, deux points'}`;
@@ -894,7 +972,7 @@ function ficheFigureO(i, m){
 function rendreLectureO(){
   $('#garde-msg').textContent = '';
   $('#t-lect').textContent = 'Les seize maisons';
-  $('#rappel-q').innerHTML = T.question ? `Votre question : <b>${esc(T.question)}</b>` : '';
+  $('#rappel-q').innerHTML = T.question ? `Ta question : <b>${esc(T.question)}</b>` : '';
   $('#lect-intro').textContent = 'Selon Kassibo, on adapte le sens de la figure à celui de la maison où elle tombe, selon la question posée. Choisissez la maison qui concerne votre question.';
   $('#maisons').innerHTML = Array.from({length: 16}, (_, k) => {
     const n = k + 1, i = idx(T.theme[n]), M = MAISONS_AFR[k];
@@ -936,6 +1014,151 @@ document.addEventListener('click', ev => {
   if (ev.target.closest('[data-afrique]')) montrerFiche(`<h2 id="fiche-titre">Ce que dit Kassibo</h2>${SECTION_AFRIQUE}`);
 });
 
+
+// ===================== Le Fa (Cakpo 2016 ; Théorie et pratique de la géomancie) =====================
+// Codes de haut en bas : 1 = I (noix ouverte), 2 = II (noix fermée). Noms yoruba / fon, d'après Cakpo, fig. 4.
+const FA = () => T.systeme === 'fa';
+const FA_FIG = [['Ogbe','Gbe','1111'],['Oyeku','Yeku','2222'],['Iwori','Woli','2112'],['Odi','Di','1221'],['Obara','Abla','1222'],['Okanran','Akla','2221'],['Irosun','Loso','1122'],['Iwonrin','Wele','2211'],['Ogunda','Guda','1112'],['Osa','Sa','2111'],['Irete','Lete','1121'],['Otura','Tula','1211'],['Oturupon','Turukpe','2212'],['Ika','Ka','2122'],['Ose','Ce','1212'],['Ofun','Fu','2121']];
+const faFig = rows => { const k = rows.join(''); const i = FA_FIG.findIndex(f => f[2] === k); return {n: i + 1, yo: FA_FIG[i][0], fon: FA_FIG[i][1]}; };
+const FA_RECITS = {
+  Abla: [['C’est l’éventail qui sèche la sueur.', 'le consultant sera protégé contre tous ses ennemis.'],
+         ['Le porc-épic courtise la femelle du léopard et échappe aux crocs du mâle.', 'le consultant triomphera de ses ennemis, même s’ils sont plus forts que lui.'],
+         ['La femme qui mange à deux ateliers s’expose à la mort.', 'si l’épouse du consultant le trompe, elle en mourra.']],
+  Loso: [['Les yeux qui se moquent des brûlures du piment ne tiennent pas tranquilles dans leurs globes.', 'un risque d’accident plane sur le consultant ; il ne doit pas le sous-estimer.'],
+         ['Qui dit œil rouge ne dit pas œil crevé.', 'le consultant va souffrir mais n’en mourra pas. Des sacrifices devront cependant être réalisés.']]
+};
+const SRC_CAKPO = 'Erick Cakpo, « Les prophètes de sable : la géomancie et les plateaux d’art divinatoire africains », séminaire du centre Écritures, 2016, p. 5-8';
+const SRC_RONECKER = '<i>Théorie et pratique de la géomancie</i>, chapitre sur les géomancies africaines';
+// le hasard de la chute du chapelet (ou de la poignée de noix) : générateur sécurisé du navigateur
+const hasard = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const FA_CHAP = () => T.maniere === 'fa-chapelet', FA_NOIX = () => T.maniere === 'fa-noix';
+let faLance = null, faNoix = {reste: null, t: 0};
+const plateau = () => { const R = Math.min(L() * .26, (Hh() - HORIZON) * .3, 165); return {x: L() * .5, y: HORIZON + (Hh() - HORIZON) * .45, R}; };
+function dessinerPlateau(){
+  const P = plateau();
+  ctx.fillStyle = 'rgba(40,16,6,.35)'; ctx.beginPath(); ctx.ellipse(P.x + 6, P.y + 10, P.R * 1.02, P.R * .62, 0, 0, 7); ctx.fill();   // ombre
+  const bois = ctx.createRadialGradient(P.x - P.R * .3, P.y - P.R * .3, P.R * .2, P.x, P.y, P.R);
+  bois.addColorStop(0, '#b0743c'); bois.addColorStop(1, '#5c3214');
+  ctx.fillStyle = bois; ctx.beginPath(); ctx.ellipse(P.x, P.y, P.R, P.R * .6, 0, 0, 7); ctx.fill();   // le plateau rond, vu un peu de biais
+  ctx.strokeStyle = 'rgba(30,12,4,.55)'; ctx.lineWidth = 2;
+  for (let k = 0; k < 28; k++){ const a = k / 28 * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a);   // le rebord sculpté
+    ctx.beginPath(); ctx.moveTo(P.x + c * P.R * .82, P.y + sn * P.R * .6 * .82); ctx.lineTo(P.x + c * P.R * .97, P.y + sn * P.R * .6 * .97); ctx.stroke(); }
+  // le visage d'Eshu, en haut du rebord
+  const ex = P.x, ey = P.y - P.R * .6 * .9;
+  ctx.fillStyle = '#7a451c'; ctx.beginPath(); ctx.ellipse(ex, ey, 14, 11, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b1305'; ctx.beginPath(); ctx.arc(ex - 5, ey - 2, 2, 0, 7); ctx.arc(ex + 5, ey - 2, 2, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2b1305'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ex - 4, ey + 5); ctx.lineTo(ex + 4, ey + 5); ctx.stroke();
+  // le sable du plateau
+  const sab = ctx.createRadialGradient(P.x, P.y, 2, P.x, P.y, P.R * .8);
+  sab.addColorStop(0, '#e9cfa4'); sab.addColorStop(1, '#c89a68');
+  ctx.fillStyle = sab; ctx.beginPath(); ctx.ellipse(P.x, P.y + 2, P.R * .78, P.R * .6 * .74, 0, 0, 7); ctx.fill();
+  // les signes inscrits : deux colonnes de quatre lignes (I ou II)
+  const col = [P.x + P.R * .22, P.x - P.R * .22];
+  for (let k = 0; k < 8; k++){
+    const b = T.bits[k]; if (!b) continue;
+    const c = col[Math.floor(k / 4)], y = P.y - P.R * .27 + (k % 4) * P.R * .18;
+    const marque = x => { ctx.strokeStyle = 'rgba(90,50,20,.75)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - P.R * .06); ctx.lineTo(x, y + P.R * .06); ctx.stroke(); };
+    if (b === 1) marque(c); else { marque(c - 7); marque(c + 7); }
+  }
+}
+function demiNoix(x, y, ouverte, r){
+  ctx.fillStyle = 'rgba(30,12,4,.35)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 3, r, r * .7, 0, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r);
+  g.addColorStop(0, '#8a5a32'); g.addColorStop(1, '#3a1d0b');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * .7, 0, 0, 7); ctx.fill();
+  if (ouverte){ ctx.fillStyle = '#e8d2a8'; ctx.beginPath(); ctx.ellipse(x, y, r * .7, r * .45, 0, 0, 7); ctx.fill(); }   // le creux, clair
+}
+function dessinerChapeletFa(){
+  const P = plateau();
+  if (!faLance){   // le chapelet tenu par le milieu, à droite du plateau : deux branches de quatre demi-noix
+    const x0 = Math.min(L() - 40, P.x + P.R + 60), y0 = P.y - P.R * .55;
+    ctx.strokeStyle = '#3a220f'; ctx.lineWidth = 1.5;
+    [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + s * 18, y0 + 130); ctx.stroke(); for (let k = 0; k < 4; k++) demiNoix(x0 + s * (5 + k * 3.3), y0 + 22 + k * 28, k % 2 === 0, 10); });
+    ctx.fillStyle = '#f6f0e4'; ctx.beginPath(); ctx.ellipse(x0 - 18, y0 + 140, 6, 9, 0, 0, 7); ctx.fill();   // le cauri, au bout de la branche femelle
+    ctx.fillStyle = 'rgba(80,50,20,.9)'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('femelle', x0 - 22, y0 + 165); ctx.fillText('mâle', x0 + 22, y0 + 165);
+    return;
+  }
+  // le chapelet tombé dans le sable, sous le plateau
+  const yb = P.y + P.R * .6 + 40;
+  [0, 1].forEach(br => { const xb = P.x + (br ? -1 : 1) * 70;
+    for (let k = 0; k < 4; k++) demiNoix(xb + (k - 1.5) * 24, yb + (k % 2) * 6, T.bits[br * 4 + k] === 1, 10);
+    ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(br ? 'mâle' : 'femelle', xb, yb + 30); });
+}
+function dessinerNoixFa(){
+  const P = plateau(), x0 = P.x - P.R - 40 > 40 ? P.x - P.R - 40 : 60, y0 = P.y + P.R * .6 + 50;
+  const n = faNoix.reste != null && performance.now() < faNoix.t ? faNoix.reste : 16;
+  for (let k = 0; k < n; k++){ const a = k * 2.399, d = Math.sqrt(k) * 7; ctx.fillStyle = '#3d1f0c'; ctx.beginPath(); ctx.ellipse(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d * .6, 6, 4.5, a, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,220,170,.35)'; ctx.beginPath(); ctx.arc(x0 + Math.cos(a) * d - 2, y0 + Math.sin(a) * d * .6 - 1.5, 1.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('main gauche', x0, y0 + 40);
+}
+function dessinerFa(){ dessinerPlateau(); if (FA_CHAP()) dessinerChapeletFa(); else dessinerNoixFa(); }
+// --- les gestes
+function faDown(p){
+  const P = plateau();
+  if (FA_CHAP()){
+    if (faLance){ $('#res-doigt').textContent = 'Le chapelet est tombé : touchez « Lire le tirage ».'; return false; }
+    const x0 = Math.min(L() - 40, P.x + P.R + 60), y0 = P.y - P.R * .55;
+    if (p[0] < x0 - 50 || p[0] > x0 + 50 || p[1] < y0 - 20 || p[1] > y0 + 170){ $('#res-doigt').textContent = 'Saisissez le chapelet, à droite du plateau, puis lancez-le.'; return false; }
+    return true;
+  }
+  const x0 = P.x - P.R - 40 > 40 ? P.x - P.R - 40 : 60, y0 = P.y + P.R * .6 + 50;
+  if (Math.hypot(p[0] - x0, p[1] - y0) > 45){ $('#res-doigt').textContent = 'Prenez les noix dans la main gauche : glissez depuis le tas vers la droite.'; return false; }
+  return true;
+}
+function faUp(d){
+  if (Math.hypot(d[0], d[1]) < 60){ $('#res-doigt').textContent = FA_CHAP() ? 'Lancez le chapelet d’un geste plus ample.' : 'Prenez une poignée d’un geste plus ample, vers la droite.'; return; }
+  if (FA_CHAP()){   // chaque demi-noix retombe ouverte (I) ou fermée (II) : le hasard de la chute
+    for (let k = 0; k < 8; k++){ T.bits[k] = hasard(2) ? 1 : 2; T.comptes[k] = null; }
+    T.ligne = 8; faLance = true; rendreProgres();
+    $('#res-doigt').textContent = 'Le chapelet est tombé ; les signes s’inscrivent dans le plateau.';
+    $('#finie').hidden = false; $('#finie').disabled = false; $('#finie').textContent = 'Lire le tirage';
+    dessiner(); return;
+  }
+  // les noix : il en reste 0, 1, 2 ou 3 dans la main gauche ; seules une ou deux comptent
+  const r = hasard(4);
+  faNoix = {reste: r, t: performance.now() + 1400}; setTimeout(dessiner, 1450);
+  if (r === 1 || r === 2){
+    const b = r === 2 ? 1 : 2;
+    $('#res-doigt').textContent = `Il en reste ${r === 1 ? 'une' : 'deux'} : ${b === 1 ? 'un trait' : 'deux traits'}.`;
+    T.bits[T.ligne] = b; T.comptes[T.ligne] = r; T.ligne++; rendreProgres(); $('#info-doigt').innerHTML = libLigne(T.ligne);
+    if (T.ligne >= 8){ $('#finie').hidden = false; $('#finie').disabled = false; $('#finie').textContent = 'Lire le tirage'; }
+  } else $('#res-doigt').textContent = r === 0 ? 'Il n\u2019en reste aucune : il doit en rester une ou deux. Reprenez les noix.' : 'Il en reste trois : il doit en rester une ou deux. Reprenez les noix.';
+  dessiner();
+}
+function finirFa(){ T.fa = [T.bits.slice(0, 4), T.bits.slice(4, 8)]; aller('falect'); }
+// --- dans la nature : votre chapelet, vos noix
+function rendreFaNature(){
+  const ch = T.maniere === 'fa-chapelet-vrai';
+  $('#mode-fachap').hidden = !ch; $('#mode-fanoix').hidden = ch;
+  if (ch){
+    $('#fa-noix-boutons').innerHTML = ['femelle', 'mâle'].map((nom, br) => `<div><div class="etiquette">Branche ${nom}</div>${[0,1,2,3].map(k => { const b = T.bits[br * 4 + k] || 2; T.bits[br * 4 + k] = b; return `<button class="btn noix-bascule ${b === 1 ? 'ouverte' : ''}" data-noix="${br * 4 + k}">${b === 1 ? 'ouverte · I' : 'fermée · II'}</button>`; }).join('')}</div>`).join('');
+  } else $('#fa-info-noix').innerHTML = libLigne(T.ligne);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-noix]'); if (!b) return;
+  const k = +b.dataset.noix; T.bits[k] = T.bits[k] === 1 ? 2 : 1; rendreFaNature();
+});
+function rendreFaLecture(){
+  const [A, B] = T.fa, fa = faFig(A), fb = faFig(B), ch = T.maniere && T.maniere.startsWith('fa-chapelet');
+  const traits = rows => `<span class="traits-fa">${rows.map(r => `<span>${r === 1 ? 'I' : 'II'}</span>`).join('')}</span>`;
+  $('#fa-q').innerHTML = T.question ? `Ta question : <b>${esc(T.question)}</b>` : '';
+  const nomA = ch ? 'Branche femelle' : 'Première figure', nomB = ch ? 'Branche mâle' : 'Seconde figure';
+  const meji = fa.n === fb.n;
+  $('#fa-figures').innerHTML = `
+    <div class="fa-paire">
+      <div>${traits(A)}<div class="etiquette">${nomA}</div><b>${esc(fa.fon)}</b><div class="src">${esc(fa.yo)} en yoruba · n° ${fa.n}</div></div>
+      <div>${traits(B)}<div class="etiquette">${nomB}</div><b>${esc(fb.fon)}</b><div class="src">${esc(fb.yo)} en yoruba · n° ${fb.n}</div></div>
+    </div>
+    <p>${meji ? `Les deux figures sont les mêmes : c’est <b>${esc(fa.fon)}-meji</b>.` : `La combinaison réunit <b>${esc(fa.fon)}</b> et <b>${esc(fb.fon)}</b>, l’une des 256 combinaisons du Fa.`}</p>
+    <p class="src">${SRC_CAKPO}.</p>`;
+  const r = meji ? FA_RECITS[fa.fon] : null;
+  $('#fa-recits').innerHTML = `<h3>Les récits</h3>
+    <p>À chaque combinaison correspondent des récits : histoire mythologique, conte, chanson, proverbe, devinette. La tradition en compte seize par combinaison, plus de 4096 en tout ; le devin s’en sert pour interpréter, et les vers indiquent aussi les sacrifices à faire et à quels dieux.</p>
+    ${r ? r.map(([v, i]) => `<p class="citation">« ${esc(v)} »</p><p>Interprétation possible : ${esc(i)}</p>`).join('') : '<p>Nos sources ne donnent pas les récits de cette combinaison.</p>'}
+    <p class="src">${SRC_CAKPO}.</p>`;
+  $('#fa-garde-msg').textContent = '';
+}
+$('#fa-garder').onclick = () => { garder(); $('#fa-garde-msg').textContent = 'Ce tirage est gardé dans votre journal.'; };
+
 // ===================== La fiche d'une figure =====================
 function calcul(n){
   const t = T.theme;
@@ -972,7 +1195,7 @@ function jugement(f, m){
 }
 function rendreLecture(){
   $('#garde-msg').textContent = '';
-  $('#rappel-q').innerHTML = T.question ? `Votre question : <b>${esc(T.question)}</b>` : '';
+  $('#rappel-q').innerHTML = T.question ? `Ta question : <b>${esc(T.question)}</b>` : '';
   $('#maisons').innerHTML = Array.from({length: 12}, (_, i) => {
     const n = i + 1, f = FIG[idx(T.theme[n])];
     return `<button class="maison ${T.maison === n ? 'choisie' : ''}" data-maison="${n}"><div class="num">${ROM[n]}</div><div class="sujet">${sujet(n)}</div>${figHTML(T.theme[n])}<div class="nm">${esc(f.latin)}</div></button>`;
@@ -1186,7 +1409,7 @@ function rendreBilanM(c){
   const ligne = (r, cls) => `<div class="presence ${cls}">${figHTML(r)}<span>${esc(nomM(r) || NOM_INCONNU)}${cls ? '' : ` : ${compte[r.join('')]} fois`}</span></div>`;
   $('#m-bilan').innerHTML = `
     <h2>Le schéma terminé</h2>
-    ${T.question ? `<p>Votre question : <b>${esc(T.question)}</b></p>` : ''}
+    ${T.question ? `<p>Ta question : <b>${esc(T.question)}</b></p>` : ''}
     <h3>Les signes présents</h3>
     <div class="presences">${pres.map(r => ligne(r, '')).join('')}</div>
     <h3>Les signes absents</h3>
@@ -1246,15 +1469,17 @@ const store = {
   set(k, v){ const x = JSON.stringify(v); try { if (this.ok) localStorage.setItem(k, x); else this.mem[k] = x; } catch (e) { this.mem[k] = x; } }
 };
 const CLE = 'geo_journal';
-const MANIERES = {doigt: 'au doigt, sur le sable de l\u2019écran', sable: 'dans le vrai sable', cailloux: 'avec des cailloux, sur l\u2019écran', chapelet: 'avec le chapelet de 33 grains, sur l\u2019écran', 'cailloux-vrai': 'avec de vrais cailloux', 'chapelet-vrai': 'avec un vrai chapelet'};
+const MANIERES = {'fa-chapelet': 'le chapelet du Fa, sur l\u2019écran', 'fa-noix': 'les noix de palme, sur l\u2019écran', 'fa-chapelet-vrai': 'avec un vrai chapelet du Fa', 'fa-noix-vrai': 'avec de vraies noix de palme', doigt: 'au doigt, sur le sable de l\u2019écran', sable: 'dans le vrai sable', cailloux: 'avec des cailloux, sur l\u2019écran', chapelet: 'avec le chapelet de 33 grains, sur l\u2019écran', 'cailloux-vrai': 'avec de vrais cailloux', 'chapelet-vrai': 'avec un vrai chapelet'};
 const rangee4 = r => Array.isArray(r) && r.length === 4 && r.every(b => b === 1 || b === 2);
 const valide = e => e && (e.systeme === 'mandingue'
   ? Array.isArray(e.depart) && e.depart.length === 4 && e.depart.every(rangee4) && Number.isInteger(e.etape) && e.etape >= 1 && e.etape <= MAX_ETAPES_M
+  : e.systeme === 'fa' ? Array.isArray(e.fa) && e.fa.length === 2 && e.fa.every(rangee4)
   : Array.isArray(e.bits) && e.bits.length === 16 && e.bits.every(b => b === 1 || b === 2));
 function garder(){
   const j = store.get(CLE, []);
   const e = {id: T.id, date: T.date, question: T.question, systeme: T.systeme, maniere: T.maniere, bits: T.bits.slice(), comptes: T.comptes.slice(), maison: T.maison, notes: ''};
   if (MAND()){ e.depart = T.mand.depart; e.etape = T.mand.etape; delete e.maison; }
+  if (T.systeme === 'fa'){ e.fa = T.fa; delete e.maison; }
   const k = j.findIndex(x => x.id === e.id);
   if (k >= 0){ e.notes = j[k].notes || ''; j[k] = e; } else j.unshift(e);
   store.set(CLE, j);
@@ -1266,6 +1491,11 @@ function rendreJournal(){
   const j = store.get(CLE, []).filter(valide);
   $('#journal-liste').innerHTML = j.length ? j.map(e => {
     const quandM = new Date(e.date).toLocaleString('fr-FR', {dateStyle: 'long', timeStyle: 'short'});
+    if (e.systeme === 'fa'){ const a = faFig(e.fa[0]), b = faFig(e.fa[1]);
+      return `<div class="carte"><b>${esc(e.question || 'Tirage sans question écrite')}</b>
+      <span>${esc(quandM)} · le Fa${MANIERES[e.maniere] ? ' · ' + MANIERES[e.maniere] : ''}</span>
+      <span>${a.n === b.n ? esc(a.fon) + '-meji' : esc(a.fon) + ' et ' + esc(b.fon)}</span>
+      <div class="rangee" style="justify-content:flex-start"><button class="btn fort" data-relire="${e.id}">Relire</button><button class="btn" data-suppr="${e.id}">Supprimer</button></div></div>`; }
     if (e.systeme === 'mandingue') return `<div class="carte"><b>${esc(e.question || 'Tirage sans question écrite')}</b>
       <span>${esc(quandM)} · système mandingue, ${e.etape} étape${e.etape > 1 ? 's' : ''}${MANIERES[e.maniere] ? ' · ' + MANIERES[e.maniere] : ''}</span>
       <div class="ligne-fig">${e.depart.map(figHTML).reverse().join(' ')}<span>les quatre signes de départ</span></div>
@@ -1284,6 +1514,7 @@ document.addEventListener('click', ev => {
   if (r){
     const e = store.get(CLE, []).find(x => String(x.id) === r.dataset.relire); if (!valide(e)) return;
     nouveau();
+    if (e.systeme === 'fa'){ Object.assign(T, {id: e.id, date: e.date, question: e.question || '', systeme: 'fa', maniere: e.maniere || 'fa-chapelet', fa: e.fa, bits: e.fa[0].concat(e.fa[1]), ligne: 8}); aller('falect'); return; }
     if (e.systeme === 'mandingue'){
       Object.assign(T, {id: e.id, date: e.date, question: e.question || '', systeme: 'mandingue', maniere: e.maniere || 'doigt', bits: Array.isArray(e.bits) ? e.bits.slice() : Array(8).fill(null), comptes: Array.isArray(e.comptes) ? e.comptes.slice() : Array(8).fill(null), ligne: 8});
       T.mand = {depart: e.depart, etapes: [e.depart], etape: 1, pas: PAS_M.length - 1};
@@ -1331,7 +1562,7 @@ function retenirQuestion(){
   if (r.bottom > innerHeight - 16) z.style.top = Math.max(HORIZON + 8, innerHeight - 16 - r.height) + 'px';
 }
 addEventListener('resize', () => { if ($('#question').classList.contains('actif')) retenirQuestion(); });
-const RENDUS = {maniere: () => $$('.ouest-seul').forEach(c => c.hidden = !OUEST()), mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#q').value = T.question; requestAnimationFrame(retenirQuestion); setTimeout(retenirQuestion, 80); }};
+const RENDUS = {falect: rendreFaLecture, maniere: () => { $$('.ouest-seul').forEach(c => c.hidden = !OUEST()); $$('.fa-seul').forEach(c => c.hidden = T.systeme !== 'fa'); $$('.pas-fa').forEach(c => c.hidden = T.systeme === 'fa'); $('#intro-maniere').textContent = T.systeme === 'fa' ? 'Le Fa donne deux figures. Une demi-noix ouverte donne un trait, une demi-noix fermée en donne deux.' : MAND() ? 'Les huit courbes donnent les quatre signes de départ. Un nombre impair de traits donne un point, un nombre pair en donne deux.' : 'Les seize lignes donnent les quatre mères. Une ligne au nombre impair donne un point, une ligne au nombre pair en donne deux.'; }, mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#conseil-fa').hidden = T.systeme !== 'fa'; $('#q').value = T.question; requestAnimationFrame(retenirQuestion); setTimeout(retenirQuestion, 80); }};
 </script>
 </body>
 </html>
