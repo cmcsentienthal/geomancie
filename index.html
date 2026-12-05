@@ -45,6 +45,11 @@ button{font:inherit;color:inherit}
 .carte span{color:var(--encre2);font-size:.95rem}
 .carte .bientot{display:block;margin-top:6px;font-size:.8rem;color:var(--ocre)}
 .carte[aria-disabled=true]{opacity:.55;cursor:default}
+.sable-droite{position:fixed;z-index:2;bottom:max(84px,env(safe-area-inset-bottom));right:max(16px,calc((100vw - 760px) / 2 + 16px));width:min(66vw,480px);display:flex;flex-direction:column;gap:12px}   /* dans le sable, sous l'arbre, à droite */
+.sable-droite .rangee{justify-content:flex-start}
+@media (max-width:559px){.sable-droite{width:calc(100vw - 32px);right:16px}}   /* téléphone : toute la largeur, juste au-dessus du bouton menu */
+@media (min-width:560px){.sable-droite{bottom:auto;top:calc(var(--feuilles,50dvh) + 84px);right:84px;width:min(calc(100vw - 116px),680px)}   /* grand écran : sous les dernières feuilles, assez large pour que la consigne tienne sur une ligne */
+  #question textarea{min-height:0}}
 #systeme .choix{position:fixed;z-index:2;bottom:var(--bas-choix,20dvh);right:max(16px,calc((100vw - 760px) / 2 + 16px));width:min(66vw,480px);margin:0}   /* le bas de la liste sur la ligne du pied de l'arbre */   /* les choix dans le sable, sous l'horizon, à droite de l'arbre */
 #systeme .choix{gap:6px;display:flex;flex-direction:column;align-items:flex-start}
 #systeme .carte{width:auto;max-width:100%}   /* chaque bouton à la longueur de son texte */
@@ -162,6 +167,10 @@ th{color:var(--encre2);font-weight:500;width:42%}
 .fermer{float:right}
 .panneau.bandeau{padding:10px 18px}
 .panneau.bandeau h3{margin:0;font-size:1.15rem;color:var(--ocre)}
+.panneau.bandeau p{margin:.3em 0 12px}
+.panneau.bandeau .carte{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,240,220,.06)}   /* les choix à l'intérieur du bandeau */
+.panneau.bandeau .choix{display:flex;flex-direction:column;align-items:flex-start}
+.panneau.bandeau .carte{width:auto;max-width:100%}   /* chaque bouton à la longueur de son texte */
 .menu-burger{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,226,190,.35);background:rgba(11,18,28,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .menu-burger span{display:block;width:22px;height:2px;border-radius:2px;background:var(--encre)}
 .menu-burger:hover{border-color:var(--ocre)}
@@ -213,6 +222,7 @@ dialog h3{margin-top:16px}
 
 <!-- =================== 2. Question =================== -->
 <section id="question" class="ecran" aria-labelledby="t-question">
+  <div class="sable-droite">
   <div class="panneau">
     <div class="etiquette">Étape 2 sur 5</div>
     <h2 id="t-question">Votre question</h2>
@@ -221,6 +231,7 @@ dialog h3{margin-top:16px}
     <p class="consigne">Pensez très fort à votre question, puis ne pensez plus à rien pendant le tracé.</p>
   </div>
   <div class="rangee"><button class="btn fort" data-aller="maniere">Continuer</button></div>
+  </div>
 </section>
 
 <!-- =================== 3. Manière =================== -->
@@ -230,18 +241,18 @@ dialog h3{margin-top:16px}
     <h2 id="t-maniere">La manière de tirer</h2>
     <p>Les seize lignes donnent les quatre Mères. Une ligne au nombre impair donne un point, une ligne au nombre pair en donne deux.</p>
   </div>
-  <div class="panneau bandeau"><h3>À l'écran</h3></div>
+  <div class="panneau bandeau"><h3>À l'écran</h3><p>Faites le geste sans compter : l'appli compte pour vous.</p>
   <div class="choix">
-    <button class="carte" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Vous tracez chaque ligne de bâtons sur le sable de l'écran, sans compter. L'appli compte pour vous.</span></button>
-    <button class="carte ouest-seul" data-maniere="cailloux"><b>Avec des cailloux, sur le sable de l'écran</b><span>Le bére des chasseurs : pour chaque rangée, posez des cailloux un par un, depuis le tas, sans compter. L'appli compte pour vous.</span></button>
-    <button class="carte ouest-seul" data-maniere="chapelet"><b>Avec le chapelet de 33 grains (siratu nabiu), sur l'écran</b><span>Pour chaque rangée, faites glisser des grains un par un, sans compter. L'appli compte pour vous.</span></button>
-  </div>
-  <div class="panneau bandeau"><h3>Dans la nature</h3></div>
+    <button class="carte" data-maniere="doigt"><b>Au doigt, sur le sable de l’écran</b><span>Tracez chaque ligne de bâtons dans le sable.</span></button>
+    <button class="carte ouest-seul" data-maniere="cailloux"><b>Avec des cailloux, sur le sable de l'écran</b><span>Le bére des chasseurs : pour chaque rangée, posez des cailloux un par un, depuis le tas.</span></button>
+    <button class="carte ouest-seul" data-maniere="chapelet"><b>Avec le chapelet de 33 grains (siratu nabiu), sur l'écran</b><span>Pour chaque rangée, faites tourner les grains un par un sous le pouce.</span></button>
+  </div></div>
+  <div class="panneau bandeau"><h3>Dans la nature</h3><p>Faites le geste sans compter, puis comptez et indiquez pair ou impair.</p>
   <div class="choix">
-    <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne. Vous tracez dans le sable, vous comptez, et vous indiquez pair ou impair.</span></button>
-    <button class="carte ouest-seul" data-maniere="cailloux-vrai"><b>Avec de vrais cailloux</b><span>Pour chaque rangée, posez vos cailloux sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
-    <button class="carte ouest-seul" data-maniere="chapelet-vrai"><b>Avec votre chapelet de 33 grains</b><span>Pour chaque rangée, faites glisser des grains sans compter, comptez-les, puis indiquez pair ou impair.</span></button>
-  </div>
+    <button class="carte" data-maniere="sable"><b>Dans le vrai sable, dehors</b><span>L'appli vous guide ligne après ligne ; vous tracez dans le sable.</span></button>
+    <button class="carte ouest-seul" data-maniere="cailloux-vrai"><b>Avec de vrais cailloux</b><span>Pour chaque rangée, posez vos cailloux un par un.</span></button>
+    <button class="carte ouest-seul" data-maniere="chapelet-vrai"><b>Avec votre chapelet de 33 grains</b><span>Pour chaque rangée, faites glisser des grains un par un.</span></button>
+  </div></div>
 </section>
 
 <!-- =================== 4. Tracé =================== -->
@@ -483,6 +494,8 @@ function calculerHorizon(){
   document.documentElement.style.setProperty('--horizon', HORIZON + 'px');
   // là où le tronc sort du feuillage (mesuré dans les images) : y = 1060 sur 2496 (fond.jpg), 1160 (fond-tel.jpg)
   // le pied de l'arbre : y = 1697 sur 2496 dans les deux fonds ; la liste des systèmes s'y arrête (sans descendre sur le bouton menu)
+  // sous les feuilles les plus basses de l'arbre (mesuré dans fond.jpg : y = 1183 sur 2496)
+  document.documentElement.style.setProperty('--feuilles', ((H - hi) * py + hi * (1183 / 2496)) + 'px');
   const pied = (H - hi) * py + hi * (1697 / 2496);
   document.documentElement.style.setProperty('--bas-choix', (H - Math.min(pied, H - 84)) + 'px');
   const h1 = document.querySelector('.titre h1');
@@ -539,7 +552,7 @@ let barres = [], barres_ok = new Set();
 function consignes(){
   const [a, b] = bornes();
   $('#aide-sable').textContent = T.maniere === 'cailloux' ? 'Faites glisser les cailloux du tas dans le sable, un par un, sans compter'
-    : T.maniere === 'chapelet' ? 'Faites glisser les grains du chapelet vers la gauche, un par un, sans compter'
+    : T.maniere === 'chapelet' ? 'Faites tourner les grains sous le pouce, dans le sens des aiguilles d\u2019une montre, sans compter'
     : OUEST() ? 'Tracez vos traits debout, sans compter, puis barrez-les deux par deux d\u2019un trait couché, en commençant par la droite'
     : MAND() ? `Tracez une courbe de ${a} à ${b} traits dans le sable, sans compter` : `Tracez de ${a} à ${b} bâtons dans le sable, à l\u2019ombre de l\u2019arbre, sans compter`;
   $('#consigne-sable').textContent = T.maniere === 'cailloux-vrai' ? 'Posez des petits cailloux un par un, sans compter. Comptez-les ensuite.'
@@ -622,7 +635,7 @@ function preparerToile(){
 // Kassibo ne décrit pas le geste : à l'écran, on pose les cailloux un par un depuis un tas, ou l'on fait glisser les grains un par un.
 const SUR_TOILE = () => ['doigt', 'cailloux', 'chapelet'].includes(T.maniere);
 const VRAI = () => ['sable', 'cailloux-vrai', 'chapelet-vrai'].includes(T.maniere);
-let cailloux = [], grains = [], prise = null;
+let cailloux = [], prise = null;
 const L = () => toile.width / (devicePixelRatio || 1), Hh = () => toile.height / (devicePixelRatio || 1);
 const tas = () => ({x: L() * .8, y: HORIZON + (Hh() - HORIZON) * .55, r: 38});
 function pierre(x, y, r, teinte, angle){
@@ -637,24 +650,42 @@ function dessinerTas(){
   const t = tas();
   for (let k = 0; k < 14; k++){ const a = k * 2.399, d = Math.sqrt(k) * 9; pierre(t.x + Math.cos(a) * d, t.y + Math.sin(a) * d * .6, 7 + (k * 7) % 4, 25 + (k * 37) % 30, a); }
 }
-// le chapelet : un fil courbe, 33 grains ; ceux qu'on a fait glisser passent à gauche
-const fil = u => { const x0 = L() * .1, x1 = L() * .9, yb = HORIZON + (Hh() - HORIZON) * .42; return [x0 + (x1 - x0) * u, yb + Math.sin(u * Math.PI) * 38]; };
-function placerGrains(){ grains = Array.from({length: 33}, (_, k) => ({pris: false, k})); }
-function posGrain(g){
-  const pris = grains.filter(x => x.pris), libres = grains.filter(x => !x.pris);
-  const pas = .024;
-  if (g.pris){ const i = pris.indexOf(g); return fil(.04 + i * pas); }
-  const i = libres.indexOf(g); return fil(.96 - (libres.length - 1 - i) * pas);
+// le chapelet : une boucle fermée de 33 grains de bois, un pompon, et un pouce qui compte.
+// On fait tourner les grains (dans le sens des aiguilles d'une montre) : chaque grain qui passe sous le pouce compte pour un.
+const N_G = 33, PAS_G = 2 * Math.PI / N_G, ANGLE_DOIGT = Math.PI;   // le pouce est à gauche de la boucle
+let rot = 0, tape = 0;
+function placerGrains(){ rot = 0; }
+const compteGrains = () => Math.floor(rot / PAS_G + 1e-6);
+const boucle = () => { const rx = Math.min(L() * .3, 150); return {cx: L() * .56, cy: HORIZON + (Hh() - HORIZON) * .42, rx, ry: rx * .72}; };
+const surBoucle = (b, a) => [b.cx + b.rx * Math.cos(a), b.cy + b.ry * Math.sin(a)];
+const angleDe = (b, p) => Math.atan2((p[1] - b.cy) / b.ry, (p[0] - b.cx) / b.rx);
+function grainBois(x, y, r){
+  ctx.fillStyle = 'rgba(40,16,6,.3)'; ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r * 1.1);
+  g.addColorStop(0, '#f2b874'); g.addColorStop(.55, '#c47a34'); g.addColorStop(1, '#7a3f15');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
 }
 function dessinerChapelet(){
-  ctx.strokeStyle = 'rgba(60,30,12,.8)'; ctx.lineWidth = 2; ctx.beginPath();
-  for (let u = 0; u <= 1.0001; u += .02){ const [x, y] = fil(u); u ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-  grains.forEach(g => {
-    let [x, y] = posGrain(g); if (prise && prise.g === g){ x = prise.x; y = prise.y; }
-    const gr = ctx.createRadialGradient(x - 2.5, y - 2.5, 1, x, y, 10);
-    gr.addColorStop(0, '#f3d9a4'); gr.addColorStop(1, '#7a4a1c');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill();
-  });
+  const b = boucle(), r = Math.min(13, Math.PI * (b.rx + b.ry) / N_G * .48);
+  // le pompon, en bas, avec son grain allongé
+  const [px, py] = surBoucle(b, Math.PI / 2);
+  ctx.strokeStyle = '#5e3412'; ctx.lineWidth = 1.6;
+  for (let k = 0; k < 30; k++){ const ang = .35 + k * .035; ctx.beginPath(); ctx.moveTo(px + 2, py + r * 3.2); ctx.quadraticCurveTo(px + 30 * Math.cos(ang), py + r * 3.2 + 30, px + 85 * Math.cos(ang) + 10, py + r * 3.2 + 55 * Math.sin(ang) + 25); ctx.stroke(); }
+  const g = ctx.createLinearGradient(px - r, 0, px + r, 0); g.addColorStop(0, '#7a3f15'); g.addColorStop(.45, '#e0a35e'); g.addColorStop(1, '#7a3f15');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py + r * 1.9, r * .6, r * 1.4, 0, 0, 7); ctx.fill();
+  // le fil, puis les 33 grains qui tournent
+  ctx.strokeStyle = 'rgba(90,50,20,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(b.cx, b.cy, b.rx, b.ry, 0, 0, 7); ctx.stroke();
+  for (let k = 0; k < N_G; k++){ const [x, y] = surBoucle(b, ANGLE_DOIGT + PAS_G * (k + .5) + rot); grainBois(x, y, r); }
+  // le pouce, à gauche, posé sur la boucle ; il bouge un peu à chaque grain compté
+  const [dx, dy] = surBoucle(b, ANGLE_DOIGT), bouge = performance.now() < tape ? 4 : 0;
+  ctx.save(); ctx.translate(dx + r * .2 + bouge, dy - 2); ctx.rotate(-.35); ctx.scale(1.35, 1.35);   // le pouce appuie sur le grain
+  const peau = ctx.createLinearGradient(0, -14, 0, 14); peau.addColorStop(0, '#f1c7a0'); peau.addColorStop(1, '#c48a62');
+  ctx.fillStyle = 'rgba(40,16,6,.3)'; ctx.beginPath(); ctx.roundRect(-56, -10, 60, 28, 14); ctx.fill();
+  ctx.fillStyle = peau; ctx.beginPath(); ctx.roundRect(-58, -14, 60, 28, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(110,60,35,.55)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#f3d2c2'; ctx.beginPath(); ctx.ellipse(-10, -4, 9, 7.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(150,90,70,.5)'; ctx.stroke();   // l'ongle, large
+  ctx.strokeStyle = 'rgba(120,70,45,.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-30, -13); ctx.quadraticCurveTo(-26, 0, -30, 13); ctx.stroke();   // le pli de la phalange
+  ctx.restore();
 }
 
 function sillon(pts){
@@ -671,7 +702,7 @@ function dessiner(){
   traits.forEach(sillon); barres.forEach(sillon);
   if (encours) sillon(encours);
 }
-const nbGestes = () => T.maniere === 'cailloux' ? cailloux.length : T.maniere === 'chapelet' ? grains.filter(g => g.pris).length : traits.length;
+const nbGestes = () => T.maniere === 'cailloux' ? cailloux.length : T.maniere === 'chapelet' ? compteGrains() : traits.length;
 // --- ouest-africain : barrer deux par deux, de la droite vers la gauche ---
 const restants = () => traits.map((t, i) => i).filter(i => !barres_ok.has(i));
 const xMoyen = t => t.reduce((s, p) => s + p[0], 0) / t.length;
@@ -702,15 +733,21 @@ toile.addEventListener('pointerdown', ev => {
     toile.setPointerCapture(ev.pointerId); prise = {x: p[0], y: p[1], x0: p[0], y0: p[1]}; $('#aide-sable').style.opacity = 0; dessiner(); return;
   }
   if (T.maniere === 'chapelet'){
-    const libres = grains.filter(g => !g.pris);
-    const g = libres.find(g => { const [x, y] = posGrain(g); return Math.hypot(p[0] - x, p[1] - y) < 18; });
-    if (!g){ $('#res-doigt').textContent = libres.length ? 'Prenez un grain à droite du chapelet, puis faites-le glisser vers la gauche.' : 'Tous les grains sont passés : touchez « Rangée terminée ».'; return; }
-    toile.setPointerCapture(ev.pointerId); prise = {g, x: p[0], y: p[1], x0: p[0]}; $('#aide-sable').style.opacity = 0; dessiner(); return;
+    const b = boucle(), d = Math.hypot((p[0] - b.cx) / b.rx, (p[1] - b.cy) / b.ry);
+    if (Math.abs(d - 1) > .35){ $('#res-doigt').textContent = 'Posez le doigt sur les grains du chapelet, puis faites-les tourner.'; return; }
+    toile.setPointerCapture(ev.pointerId); prise = {chap: true, a: angleDe(b, p)}; $('#aide-sable').style.opacity = 0; return;
   }
   if (p[1] < HORIZON + SOUS){ $('#res-doigt').textContent = 'Tracez dans le sable, sous l\u2019horizon.'; return; }
   toile.setPointerCapture(ev.pointerId); encours = [p]; $('#aide-sable').style.opacity = 0; dessiner();
 });
-toile.addEventListener('pointermove', ev => { if (prise){ const p = pos(ev); prise.x = p[0]; prise.y = T.maniere === 'chapelet' ? fil(Math.min(.96, Math.max(.04, (p[0] - L() * .1) / (L() * .8))))[1] : p[1]; dessiner(); return; } if (!encours) return; const p = pos(ev); p[1] = Math.max(p[1], HORIZON + SOUS); encours.push(p); dessiner(); });
+toile.addEventListener('pointermove', ev => {
+  if (prise && prise.chap){   // on fait tourner : seul le sens des aiguilles d'une montre fait avancer les grains
+    const b = boucle(), a = angleDe(b, pos(ev)); let d = a - prise.a;
+    if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    if (d > 0){ const avant = compteGrains(); rot += d; if (compteGrains() > avant){ tape = performance.now() + 120; setTimeout(dessiner, 130); majDoigt(); } }
+    prise.a = a; dessiner(); return;
+  }
+  if (prise){ const p = pos(ev); prise.x = p[0]; prise.y = p[1]; dessiner(); return; } if (!encours) return; const p = pos(ev); p[1] = Math.max(p[1], HORIZON + SOUS); encours.push(p); dessiner(); });
 const finTrait = () => {
   if (prise){
     const P = prise; prise = null;
@@ -719,8 +756,7 @@ const finTrait = () => {
       if (Math.hypot(P.x - t.x, P.y - t.y) <= t.r + 6){ $('#res-doigt').textContent = 'Posez le caillou dans le sable, hors du tas.'; }
       else if (P.y < HORIZON + SOUS){ $('#res-doigt').textContent = 'Posez le caillou dans le sable, sous l\u2019horizon.'; }
       else { cailloux.push({x: P.x, y: P.y, r: 6 + Math.random() * 3, t: 20 + Math.random() * 35, a: Math.random() * 3}); $('#res-doigt').textContent = ''; }
-    } else if (P.x0 - P.x > 25){ P.g.pris = true; $('#res-doigt').textContent = ''; }
-    else $('#res-doigt').textContent = 'Faites glisser le grain vers la gauche.';
+    }
     dessiner(); majDoigt(); return;
   }
   if (!encours) return;
@@ -753,7 +789,7 @@ $('#finie').onclick = () => {
 };
 addEventListener('resize', () => { if ($('#construction').classList.contains('actif')) rendreConstr(); });
 // (ouest-africain : les traits et les barres gardent leurs positions au redimensionnement)
-addEventListener('resize', () => { if ($('#tracedoigt').classList.contains('actif')) { const t = traits, b = barres, ok = barres_ok, ph = phase, ca = cailloux, gr = grains; preparerToile(); traits = t; barres = b; barres_ok = ok; phase = ph; cailloux = ca; grains = gr; dessiner(); majDoigt(); } });
+addEventListener('resize', () => { if ($('#tracedoigt').classList.contains('actif')) { const t = traits, b = barres, ok = barres_ok, ph = phase, ca = cailloux, ro = rot; preparerToile(); traits = t; barres = b; barres_ok = ok; phase = ph; cailloux = ca; rot = ro; dessiner(); majDoigt(); } });
 
 // ===================== Le bouclier =====================
 // cases 1-4 Mères, 5-8 Filles, 9-12 Nièces, 13 Témoin droit, 14 Témoin gauche, 15 Juge, 16 Sentence
@@ -1287,7 +1323,15 @@ $('#importer').onchange = async ev => {
   ev.target.value = '';
 };
 
-const RENDUS = {maniere: () => $$('.ouest-seul').forEach(c => c.hidden = !OUEST()), mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#q').value = T.question; }};
+// la question descend de 2 cm sous les feuilles, mais ne sort jamais du bas de l'écran
+function retenirQuestion(){
+  const z = $('#question .sable-droite'); if (!z || innerWidth < 560) return;
+  z.style.top = '';
+  const r = z.getBoundingClientRect();
+  if (r.bottom > innerHeight - 16) z.style.top = Math.max(HORIZON + 8, innerHeight - 16 - r.height) + 'px';
+}
+addEventListener('resize', () => { if ($('#question').classList.contains('actif')) retenirQuestion(); });
+const RENDUS = {maniere: () => $$('.ouest-seul').forEach(c => c.hidden = !OUEST()), mschema: rendreM, journal: rendreJournal, trace: rendreTrace, tracedoigt: rendreDoigt, construction: rendreConstr, lecture: rendreLect, question: () => { $('#q').value = T.question; requestAnimationFrame(retenirQuestion); setTimeout(retenirQuestion, 80); }};
 </script>
 </body>
 </html>
