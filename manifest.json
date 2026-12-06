@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Géomancie - la science de la terre",
+  "short_name": "Géomancie",
+  "description": "Faites un tirage de géomancie selon Agrippa, le système mandingue, la géomancie ouest-africaine ou le Fa, puis lisez la réponse à votre question.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1b2a",
+  "theme_color": "#0d1b2a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
