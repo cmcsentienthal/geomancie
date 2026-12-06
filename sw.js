@@ -6,7 +6,7 @@
  *  l'ancien contenu en cache, et tu n'as aucun moyen de le voir.
  * ════════════════════════════════════════════════════════════════════
  */
-const VERSION = '2.00.00';
+const VERSION = '2.00.01';
 
 const CACHE = `geomancie-${VERSION}`;
 
